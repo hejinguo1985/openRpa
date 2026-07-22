@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <Configurations>Debug;Release;PrepInstaller;ReleaseNuget</Configurations>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <Authors>Allan Zimmermann</Authors>
@@ -67,6 +67,7 @@
   <ItemGroup>
 	  <None Include="Resources\database.png" Pack="true" PackagePath="\" />
     <PackageReference Include="DataConnectionDialog" Version="1.2.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="Activities\DatabaseScopeDesigner.xaml">

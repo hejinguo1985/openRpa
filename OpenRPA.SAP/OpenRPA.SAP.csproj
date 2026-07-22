@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <PackageIcon>sap.png</PackageIcon>
     <Platforms>AnyCPU;x86</Platforms>
     <Configurations>Debug;Release;PrepInstaller</Configurations>
@@ -65,8 +65,10 @@
     <EmbeddedResource Include="Resources\toolbox\executetransaction.png" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\OpenRPA.Interfaces\OpenRPA.Interfaces.csproj" />
-    <ProjectReference Include="..\OpenRPA.SAPBridge\OpenRPA.SAPBridge.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="Activities\GetPropertyDesigner.xaml">

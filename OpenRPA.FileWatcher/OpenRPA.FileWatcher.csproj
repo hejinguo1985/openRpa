@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <Authors>Allan Zimmermann</Authors>
     <Product>OpenRPA</Product>
     <Description>Detector plugin for monitoring local file changes, created for OpenRPA robot</Description>
@@ -43,6 +43,9 @@
   <ItemGroup>
     <None Include="Resources\filewatcher.png" Pack="true" PackagePath="\" />
     <None Remove="Views\FileWatcherView.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="Views\FileWatcherView.xaml">

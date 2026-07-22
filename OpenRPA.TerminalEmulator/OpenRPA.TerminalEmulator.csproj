@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
 	<PackageIcon>rdservice.png</PackageIcon>
   </PropertyGroup>
@@ -126,6 +126,9 @@
     <EmbeddedResource Include="Resources\toolbox\settext.png" />
     <EmbeddedResource Include="Resources\toolbox\terminalsession.png" />
     <EmbeddedResource Include="Resources\toolbox\sendtext.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Resources\strings.Designer.cs">

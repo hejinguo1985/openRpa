@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net462</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <!--<NuspecFile>nuget.nuspec</NuspecFile>-->
     <Authors>Allan Zimmermann</Authors>
@@ -107,6 +107,9 @@
     <EmbeddedResource Include="Resources\toolbox\closewindow.png" />
     <EmbeddedResource Include="Resources\toolbox\getwindows.png" />
     <EmbeddedResource Include="Resources\toolbox\getelement.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>
   <ItemGroup>
     <Page Include="Activities\CloseWindowDesigner.xaml">
