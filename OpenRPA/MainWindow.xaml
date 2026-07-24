@@ -14,8 +14,9 @@
         Loaded="Window_Loaded" Closed="Window_Closed" Closing="Window_Closing" StateChanged="Window_StateChanged" PreviewMouseWheel="SearchBox_PreviewMouseWheel"
         KeyDown="Window_KeyDown" Name="TheMainWindow"
         KeyUp="Window_KeyUp"
-        Title="OpenRPA"
+        Title="{x:Static or:strings.maintitle}"
         x:Uid="title"
+        Icon="/OpenRPA;component/Resources/open_rpa.ico"
         Height="750" Width="1200"
         Background="{StaticResource AppBackgroundBrush}"
         FontFamily="Segoe UI"
@@ -70,14 +71,6 @@
             <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
             <Setter Property="TextWrapping" Value="Wrap" />
             <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
-        </Style>
-        <Style x:Key="FlatStatusBar" TargetType="StatusBar">
-            <Setter Property="Background" Value="{StaticResource StatusBackgroundBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource StatusForegroundBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderThickness" Value="0,1,0,0" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="Height" Value="28" />
         </Style>
         <Style TargetType="StatusBarItem">
             <Setter Property="Padding" Value="6,0" />
@@ -253,7 +246,7 @@
                                         </Style>
                                     </Ellipse.Style>
                                 </Ellipse>
-                                <TextBlock Text="OpenRPA" FontWeight="Bold" FontSize="12"
+                                <TextBlock Text="{x:Static or:strings.maintitle}" FontWeight="Bold" FontSize="12"
                                            Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding ElementName=lblVersion, Path=Text}" FontSize="12"
                                            Foreground="{StaticResource MutedForegroundBrush}" FontWeight="SemiBold"
@@ -591,28 +584,34 @@
             <StatusBar FocusManager.IsFocusScope="True" x:Name="StatusBar"
                        Background="Transparent" BorderThickness="0" Foreground="{StaticResource StatusForegroundBrush}">
                 <StatusBarItem>
-                    <Image
-                        Source="/OpenRPA;component/Resources/icons/spinner2.png"
-                        Width="13"
-                        Height="13"
-                        Margin="0,0,4,0"
-                        RenderTransformOrigin="0.5, 0.5"
-                        Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
-                        <Image.RenderTransform>
-                            <RotateTransform x:Name="noFreeze" />
-                        </Image.RenderTransform>
-                        <Image.Triggers>
-                            <EventTrigger RoutedEvent="Loaded">
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation
-                        Storyboard.TargetProperty="(Image.RenderTransform).(RotateTransform.Angle)"
-                        To="360" Duration="0:0:1" RepeatBehavior="Forever" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </EventTrigger>
-                        </Image.Triggers>
-                    </Image>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="{StaticResource StatusRobotIcon}"
+                               Width="18" Height="18" Margin="0,0,6,0"
+                               SnapsToDevicePixels="True" RenderOptions.BitmapScalingMode="HighQuality"
+                               ToolTip="OpenRPA" />
+                        <Image
+                            Source="/OpenRPA;component/Resources/icons/spinner2.png"
+                            Width="12"
+                            Height="12"
+                            Margin="0,0,4,0"
+                            RenderTransformOrigin="0.5, 0.5"
+                            Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
+                            <Image.RenderTransform>
+                                <RotateTransform x:Name="noFreeze" />
+                            </Image.RenderTransform>
+                            <Image.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation
+                            Storyboard.TargetProperty="(Image.RenderTransform).(RotateTransform.Angle)"
+                            To="360" Duration="0:0:1" RepeatBehavior="Forever" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Image.Triggers>
+                        </Image>
+                    </StackPanel>
                 </StatusBarItem>
                 <StatusBarItem x:Name="LabelStatusBar" Content="{x:Static or:strings.status_disconnected}" />
                 <StatusBarItem x:Name="LabelStatusBar2" Content="{Binding Path=wsstate}" />

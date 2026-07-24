@@ -547,7 +547,7 @@
     <value>新建</value>
   </data>
 	<data name="maintitle" xml:space="preserve">
-    <value>OpenRPA</value>
+    <value>RPA</value>
   </data>
 	<data name="main_reload" xml:space="preserve">
     <value>刷新</value>
@@ -577,7 +577,7 @@
     <value>OpenFlow</value>
   </data>
 	<data name="openrpa" xml:space="preserve">
-    <value>OpenRPA</value>
+    <value>RPA</value>
   </data>
 	<data name="open_created" xml:space="preserve">
     <value>创建于</value>

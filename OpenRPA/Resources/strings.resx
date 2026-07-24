@@ -967,7 +967,7 @@
     <value>New</value>
   </data>
   <data name="maintitle" xml:space="preserve">
-    <value>OpenRPA</value>
+    <value>RPA</value>
   </data>
   <data name="main_reload" xml:space="preserve">
     <value>Reload</value>
@@ -1012,7 +1012,7 @@
     <value>Send output</value>
   </data>
   <data name="openrpa" xml:space="preserve">
-    <value>OpenRPA</value>
+    <value>RPA</value>
   </data>
   <data name="open_created" xml:space="preserve">
     <value>Created at</value>

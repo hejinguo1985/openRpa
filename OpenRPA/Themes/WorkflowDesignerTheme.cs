@@ -59,13 +59,13 @@ namespace OpenRPA.Themes
                 var hash = new Hashtable
                 {
                     { WorkflowDesignerColors.PropertyInspectorBackgroundBrushKey, Brush("SurfaceRaisedColor", Colors.White) },
-                    { WorkflowDesignerColors.PropertyInspectorPaneBrushKey, Brush("SurfaceColor", Color.FromRgb(0xED, 0xF3, 0xFA)) },
-                    { WorkflowDesignerColors.PropertyInspectorBorderBrushKey, Brush("BorderColor", Color.FromRgb(0x9E, 0xB6, 0xD0)) },
-                    { WorkflowDesignerColors.PropertyInspectorTextBrushKey, Brush("PrimaryTextColor", Color.FromRgb(0x0A, 0x16, 0x28)) },
-                    { WorkflowDesignerColors.PropertyInspectorCategoryCaptionTextBrushKey, Brush("MutedFgColor", Color.FromRgb(0x3D, 0x55, 0x70)) },
-                    { WorkflowDesignerColors.PropertyInspectorSelectedBackgroundBrushKey, Brush("HoverSurfaceColor", Color.FromRgb(0xD5, 0xEA, 0xF6)) },
-                    { WorkflowDesignerColors.PropertyInspectorSelectedForegroundBrushKey, Brush("PrimaryTextColor", Color.FromRgb(0x0A, 0x16, 0x28)) },
-                    { WorkflowDesignerColors.PropertyInspectorToolBarBackgroundBrushKey, Brush("SurfaceColor", Color.FromRgb(0xED, 0xF3, 0xFA)) },
+                    { WorkflowDesignerColors.PropertyInspectorPaneBrushKey, Brush("SurfaceColor", Color.FromRgb(0xF1, 0xF5, 0xFB)) },
+                    { WorkflowDesignerColors.PropertyInspectorBorderBrushKey, Brush("BorderColor", Color.FromRgb(0xB6, 0xC4, 0xD8)) },
+                    { WorkflowDesignerColors.PropertyInspectorTextBrushKey, Brush("PrimaryTextColor", Color.FromRgb(0x0F, 0x17, 0x2A)) },
+                    { WorkflowDesignerColors.PropertyInspectorCategoryCaptionTextBrushKey, Brush("MutedFgColor", Color.FromRgb(0x47, 0x55, 0x69)) },
+                    { WorkflowDesignerColors.PropertyInspectorSelectedBackgroundBrushKey, Brush("SelectedSurfaceColor", Color.FromRgb(0xDB, 0xEA, 0xFE)) },
+                    { WorkflowDesignerColors.PropertyInspectorSelectedForegroundBrushKey, Brush("PrimaryTextColor", Color.FromRgb(0x0F, 0x17, 0x2A)) },
+                    { WorkflowDesignerColors.PropertyInspectorToolBarBackgroundBrushKey, Brush("SurfaceColor", Color.FromRgb(0xF1, 0xF5, 0xFB)) },
                     { WorkflowDesignerColors.PropertyInspectorPopupBrushKey, Brush("SurfaceRaisedColor", Colors.White) },
                 };
                 designer.PropertyInspectorFontAndColorData = XamlServices.Save(hash);

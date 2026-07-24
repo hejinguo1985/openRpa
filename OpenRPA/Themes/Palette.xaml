@@ -2,28 +2,28 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-      Flat workspace palette — clear zones, high readability, no heavy gradients.
+      Flat workspace palette — blue / light-blue system tone.
       Hierarchy (back → front):
         AppBg (workspace) → Surface (side panes) → SurfaceRaised (ribbon / cards) → White (inputs)
-      Accent is a single flat teal used for focus, selection edge, and primary actions.
+      Accent is a single flat blue used for focus, selection edge, and primary actions.
     -->
 
-    <!-- Zone backgrounds -->
-    <Color x:Key="AppBgColor">#FFE4EAF1</Color>
-    <Color x:Key="SurfaceColor">#FFF0F4F8</Color>
+    <!-- Zone backgrounds (cool blue-gray) -->
+    <Color x:Key="AppBgColor">#FFE8EEF6</Color>
+    <Color x:Key="SurfaceColor">#FFF1F5FB</Color>
     <Color x:Key="SurfaceRaisedColor">#FFFFFFFF</Color>
-    <Color x:Key="PanelColor">#FFF7F9FC</Color>
+    <Color x:Key="PanelColor">#FFF7FAFD</Color>
 
     <!-- Structure -->
-    <Color x:Key="BorderColor">#FFB8C5D4</Color>
-    <Color x:Key="BorderStrongColor">#FF8FA3B8</Color>
-    <Color x:Key="DividerColor">#FFD5DEE8</Color>
+    <Color x:Key="BorderColor">#FFB6C4D8</Color>
+    <Color x:Key="BorderStrongColor">#FF8498B3</Color>
+    <Color x:Key="DividerColor">#FFD5DEEB</Color>
 
-    <!-- Accent (flat teal) -->
-    <Color x:Key="AccentColor">#FF0F766E</Color>
-    <Color x:Key="AccentHoverColor">#FF0D9488</Color>
-    <Color x:Key="AccentBrightColor">#FF14B8A6</Color>
-    <Color x:Key="AccentSoftColor">#FFCCFBF1</Color>
+    <!-- Accent (light flat blue) -->
+    <Color x:Key="AccentColor">#FF3B82F6</Color>
+    <Color x:Key="AccentHoverColor">#FF60A5FA</Color>
+    <Color x:Key="AccentBrightColor">#FF93C5FD</Color>
+    <Color x:Key="AccentSoftColor">#FFDBEAFE</Color>
 
     <!-- Text -->
     <Color x:Key="PrimaryTextColor">#FF0F172A</Color>
@@ -31,19 +31,20 @@
     <Color x:Key="SubtleFgColor">#FF64748B</Color>
 
     <!-- Interaction -->
-    <Color x:Key="HoverSurfaceColor">#FFE0F2F1</Color>
-    <Color x:Key="PressedSurfaceColor">#FFB2DFDB</Color>
-    <Color x:Key="SelectedSurfaceColor">#FFCCFBF1</Color>
+    <Color x:Key="HoverSurfaceColor">#FFEFF6FF</Color>
+    <Color x:Key="PressedSurfaceColor">#FFBFDBFE</Color>
+    <Color x:Key="SelectedSurfaceColor">#FFDBEAFE</Color>
 
-    <!-- Status bar -->
-    <Color x:Key="StatusBgColor">#FF1E293B</Color>
-    <Color x:Key="StatusFgColor">#FFE2E8F0</Color>
+    <!-- Status bar: soft blue-navy (less harsh than pure slate, matches accent family) -->
+    <Color x:Key="StatusBgColor">#FF2B3F5C</Color>
+    <Color x:Key="StatusFgColor">#FFE8EEF6</Color>
+    <Color x:Key="StatusMutedFgColor">#FFA8C0DC</Color>
 
     <!-- Inputs -->
     <Color x:Key="SearchBgColor">#FFFFFFFF</Color>
-    <Color x:Key="SearchBorderColor">#FF0F766E</Color>
+    <Color x:Key="SearchBorderColor">#FF3B82F6</Color>
 
-    <!-- Semantic -->
+    <!-- Semantic (keep green/red for online/offline meaning) -->
     <Color x:Key="SuccessColor">#FF16A34A</Color>
     <Color x:Key="DangerColor">#FFDC2626</Color>
 
@@ -61,6 +62,14 @@
     <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource AccentSoftColor}" />
     <SolidColorBrush x:Key="StatusBackgroundBrush" Color="{StaticResource StatusBgColor}" />
     <SolidColorBrush x:Key="StatusForegroundBrush" Color="{StaticResource StatusFgColor}" />
+    <SolidColorBrush x:Key="StatusMutedForegroundBrush" Color="{StaticResource StatusMutedFgColor}" />
+
+    <!-- Smiling robot mark — shared by title bar asset + status bar -->
+    <BitmapImage x:Key="StatusRobotIcon"
+                 UriSource="/OpenRPA;component/Resources/icons/robot_smile.png"
+                 DecodePixelWidth="64"
+                 CacheOption="OnLoad" />
+
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="{StaticResource MutedFgColor}" />
     <SolidColorBrush x:Key="SubtleForegroundBrush" Color="{StaticResource SubtleFgColor}" />
     <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PrimaryTextColor}" />
@@ -71,5 +80,14 @@
     <SolidColorBrush x:Key="SearchBorderBrush" Color="{StaticResource SearchBorderColor}" />
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
     <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource DangerColor}" />
+
+    <Style x:Key="FlatStatusBar" TargetType="StatusBar">
+        <Setter Property="Background" Value="{StaticResource StatusBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource StatusForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="Height" Value="28" />
+    </Style>
 
 </ResourceDictionary>
