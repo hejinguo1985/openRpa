@@ -300,6 +300,7 @@ namespace OpenRPA.Views
             // runFromHere.Click += OnRunFromHere;
 
             WorkflowDesigner = new WorkflowDesigner();
+            Themes.WorkflowDesignerTheme.ApplyPropertyInspector(WorkflowDesigner);
             DesignerConfigurationService configService = WorkflowDesigner.Context.Services.GetRequiredService<DesignerConfigurationService>();
             configService.TargetFrameworkName = new System.Runtime.Versioning.FrameworkName(".NETFramework", new Version(4, 5));
             configService.AnnotationEnabled = true;

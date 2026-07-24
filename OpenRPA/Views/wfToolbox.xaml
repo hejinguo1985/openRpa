@@ -9,7 +9,7 @@
              xmlns:swd1="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800" Padding="0" Margin="0"
-             Background="{StaticResource SurfaceRaisedBrush}"
+             Background="{StaticResource PanelBrush}"
              FontFamily="Segoe UI" FontSize="12">
     <UserControl.Resources>
         <local:ToolTipConvertor x:Key="ToolTipConvertor"/>

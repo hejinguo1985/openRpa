@@ -441,6 +441,9 @@
 		<Page Include="Themes\FlatChrome.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
+		<Page Include="Themes\WorkflowDesignerChrome.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
 		<Page Include="MainWindow.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>

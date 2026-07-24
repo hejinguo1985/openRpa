@@ -95,20 +95,11 @@
             <RowDefinition Height="28" />
         </Grid.RowDefinitions>
 
-        <!-- Premium accent strip -->
-        <Border Grid.Row="0">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#FF05101C" Offset="0" />
-                    <GradientStop Color="#FF0B6E99" Offset="0.35" />
-                    <GradientStop Color="#FF0891B2" Offset="0.7" />
-                    <GradientStop Color="#FF22D3EE" Offset="1" />
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
+        <!-- Flat accent strip: solid teal (no rainbow gradient) -->
+        <Border Grid.Row="0" Background="{StaticResource AccentBrush}" />
 
-        <!-- Do NOT clip: group headers / labels must remain visible -->
-        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+        <!-- Ribbon band: white raised surface vs gray workspace -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceRaisedBrush}"
                 BorderBrush="{StaticResource BorderBrushFlat}" BorderThickness="0,0,0,1"
                 ClipToBounds="False">
                 <Ribbon Margin="0,-20,0,0"
@@ -239,7 +230,9 @@
                     <DockPanel Width="420" Height="52" Margin="2,0,4,0" VerticalAlignment="Center" LastChildFill="True">
                         <!-- Status: larger dot + higher-contrast labels -->
                         <Border DockPanel.Dock="Right"
-                                Background="#FFE8F2FA"
+                                Background="{StaticResource PanelBrush}"
+                                BorderBrush="{StaticResource BorderBrushFlat}"
+                                BorderThickness="1"
                                 CornerRadius="4"
                                 Padding="10,6"
                                 Margin="10,0,0,0"
@@ -249,14 +242,12 @@
                                          StrokeThickness="1.5">
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
-                                            <!-- Offline: red -->
-                                            <Setter Property="Fill" Value="#FFEF4444" />
-                                            <Setter Property="Stroke" Value="#FFDC2626" />
+                                            <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
+                                            <Setter Property="Stroke" Value="{StaticResource DangerBrush}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                                    <!-- Online: green -->
-                                                    <Setter Property="Fill" Value="#FF22C55E" />
-                                                    <Setter Property="Stroke" Value="#FF16A34A" />
+                                                    <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -265,27 +256,27 @@
                                 <TextBlock Text="OpenRPA" FontWeight="Bold" FontSize="12"
                                            Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding ElementName=lblVersion, Path=Text}" FontSize="12"
-                                           Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" Margin="6,0,0,0" Opacity="0.75" />
+                                           Foreground="{StaticResource MutedForegroundBrush}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="6,0,0,0" />
                                 <TextBlock Text="|" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{StaticResource AccentBrush}"
+                                           Foreground="{StaticResource BorderStrongBrush}"
                                            VerticalAlignment="Center" Margin="8,0" />
                                 <TextBlock FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="离线" />
-                                            <Setter Property="Foreground" Value="#FFDC2626" />
+                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsConnected}" Value="True">
                                                     <Setter Property="Text" Value="在线" />
-                                                    <Setter Property="Foreground" Value="#FF16A34A" />
+                                                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <TextBlock Text="{Binding wsmsgqueue}" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{StaticResource MutedForegroundBrush}"
+                                           Foreground="{StaticResource SubtleForegroundBrush}"
                                            VerticalAlignment="Center" Margin="6,0,0,0" />
                             </StackPanel>
                         </Border>
@@ -531,9 +522,11 @@
 
                     <avalonDock:LayoutAnchorablePaneGroup Orientation="Horizontal" DockWidth="300">
                             <avalonDock:LayoutAnchorablePane>
-                                <avalonDock:LayoutAnchorable CanClose="False" CanAutoHide="True" CanHide="False" Title="{x:Static or:strings.dock_properties}" ContentId="Properties" 
+                                <avalonDock:LayoutAnchorable CanClose="False" CanAutoHide="True" CanHide="False" Title="{x:Static or:strings.dock_properties}" ContentId="Properties"
                                                          >
-                                    <ContentControl Content="{Binding Path=LastDesigner.Properties}" Padding="{StaticResource PanelPadding}" Margin="0" />
+                                    <Border Background="{StaticResource SurfaceRaisedBrush}" Padding="{StaticResource PanelPadding}">
+                                        <ContentControl Content="{Binding Path=LastDesigner.Properties}" Margin="0" />
+                                    </Border>
                                 </avalonDock:LayoutAnchorable>
                             </avalonDock:LayoutAnchorablePane>
                     </avalonDock:LayoutAnchorablePaneGroup>

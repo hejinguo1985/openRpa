@@ -1,0 +1,85 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sap="clr-namespace:System.Activities.Presentation;assembly=System.Activities.Presentation">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Map WF designer / property inspector to the app slate+cyan palette -->
+
+    <!-- Designer canvas -->
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewBackgroundColorKey}"
+                     Color="{StaticResource AppBgColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewStatusBarBackgroundColorKey}"
+                     Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarColorGradientBeginKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarColorGradientEndKey}"
+                     Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarSelectedColorGradientBeginKey}"
+                     Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarSelectedColorGradientEndKey}"
+                     Color="{StaticResource PressedSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarHoverColorGradientBeginKey}"
+                     Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarHoverColorGradientEndKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarControlBackgroundColorKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarCaptionColorKey}"
+                     Color="{StaticResource MutedFgColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewShellBarCaptionActiveColorKey}"
+                     Color="{StaticResource PrimaryTextColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewExpandAllCollapseAllButtonColorKey}"
+                     Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewExpandAllCollapseAllButtonMouseOverColorKey}"
+                     Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.DesignerViewExpandAllCollapseAllPressedColorKey}"
+                     Color="{StaticResource AccentBrightColor}" />
+
+    <!-- Activity / selection -->
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.WorkflowViewElementBackgroundColorKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.WorkflowViewElementBorderColorKey}"
+                     Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.WorkflowViewElementSelectedBackgroundColorKey}"
+                     Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.WorkflowViewElementSelectedBorderColorKey}"
+                     Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.WorkflowViewElementCaptionColorKey}"
+                     Color="{StaticResource PrimaryTextColor}" />
+
+    <!-- Property inspector -->
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorBackgroundBrushKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorPaneBrushKey}"
+                     Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorBorderBrushKey}"
+                     Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorTextBrushKey}"
+                     Color="{StaticResource PrimaryTextColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorCategoryCaptionTextBrushKey}"
+                     Color="{StaticResource MutedFgColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorSelectedBackgroundBrushKey}"
+                     Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorSelectedForegroundBrushKey}"
+                     Color="{StaticResource PrimaryTextColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarBackgroundBrushKey}"
+                     Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarSeparatorBrushKey}"
+                     Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarTextBoxBorderBrushKey}"
+                     Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarItemHoverBackgroundBrushKey}"
+                     Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarItemHoverBorderBrushKey}"
+                     Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarItemSelectedBackgroundBrushKey}"
+                     Color="{StaticResource PressedSurfaceColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorToolBarItemSelectedBorderBrushKey}"
+                     Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="{x:Static sap:WorkflowDesignerColors.PropertyInspectorPopupBrushKey}"
+                     Color="{StaticResource SurfaceRaisedColor}" />
+
+</ResourceDictionary>

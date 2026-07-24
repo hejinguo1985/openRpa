@@ -201,6 +201,7 @@ namespace OpenRPA
         {
             try
             {
+                Themes.WorkflowDesignerTheme.Apply();
                 AutomationHelper.syncContext = System.Threading.SynchronizationContext.Current;
                 System.Threading.Thread.CurrentThread.Name = "UIThread";
                 if (!Config.local.isagent)

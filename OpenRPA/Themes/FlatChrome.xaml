@@ -13,31 +13,30 @@
     <Style TargetType="{x:Type RibbonTabHeader}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+        <Setter Property="Foreground" Value="{StaticResource MutedForegroundBrush}" />
         <Setter Property="Padding" Value="14,6" />
-        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="Margin" Value="2,0,2,0" />
         <Setter Property="MouseOverBackground" Value="{StaticResource HoverSurfaceBrush}" />
-        <Setter Property="MouseOverBorderBrush" Value="{StaticResource AccentBrush}" />
-        <Setter Property="FocusedBackground" Value="{StaticResource HoverSurfaceBrush}" />
+        <Setter Property="MouseOverBorderBrush" Value="{StaticResource BorderBrushFlat}" />
+        <Setter Property="FocusedBackground" Value="{StaticResource SelectedSurfaceBrush}" />
         <Setter Property="FocusedBorderBrush" Value="{StaticResource AccentBrush}" />
-        <Setter Property="CheckedBackground" Value="{StaticResource HoverSurfaceBrush}" />
+        <Setter Property="CheckedBackground" Value="{StaticResource SelectedSurfaceBrush}" />
         <Setter Property="CheckedBorderBrush" Value="{StaticResource AccentBrush}" />
         <Style.Triggers>
-            <!-- Default selected tab uses light text; force dark for contrast -->
             <Trigger Property="IsRibbonTabSelected" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
-                <Setter Property="Background" Value="{StaticResource HoverSurfaceBrush}" />
+                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                <Setter Property="Background" Value="{StaticResource SelectedSurfaceBrush}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type RibbonGroup}">
-        <!-- Opaque fill: collapsed-group dropdown must not show through the workspace -->
         <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrushFlat}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DividerBrush}" />
         <Setter Property="MouseOverBackground" Value="{StaticResource SurfaceRaisedBrush}" />
-        <Setter Property="MouseOverBorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="MouseOverBorderBrush" Value="{StaticResource BorderStrongBrush}" />
         <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="Padding" Value="6,0,10,2" />
@@ -133,7 +132,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="mark" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="box" Property="Background" Value="#FFE6F7FC" />
+                            <Setter TargetName="box" Property="Background" Value="{StaticResource AccentSoftBrush}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
@@ -169,7 +168,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="mark" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="box" Property="Background" Value="#FFE6F7FC" />
+                            <Setter TargetName="box" Property="Background" Value="{StaticResource AccentSoftBrush}" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="box" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />

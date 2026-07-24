@@ -78,7 +78,7 @@
 
     </UserControl.Resources>
 
-    <Grid Background="{StaticResource SurfaceRaisedBrush}">
+    <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*" />
             <ColumnDefinition Width="8" />
@@ -88,7 +88,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Border Grid.Column="0" Margin="8" Padding="6"
-                Background="{StaticResource SurfaceBrush}"
+                Background="{StaticResource SurfaceRaisedBrush}"
                 BorderBrush="{StaticResource BorderBrushFlat}"
                 BorderThickness="1"
                 CornerRadius="6">
@@ -123,17 +123,16 @@
             </TreeView.ItemContainerStyle>
 
             <TreeView.Resources>
-                <!-- Balanced selection: light cyan bg + dark readable text -->
-                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FFD5EAF6" />
-                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FF0A1628" />
-                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFE8F0F8" />
-                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FF0A1628" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource SelectedSurfaceColor}" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource PrimaryTextColor}" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="{StaticResource HoverSurfaceColor}" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{StaticResource PrimaryTextColor}" />
             </TreeView.Resources>
         </TreeView>
         </Border>
         <Border Grid.Column="1" Width="1" HorizontalAlignment="Center" Background="{StaticResource BorderBrushFlat}" Margin="0,12" />
         <Border Grid.Column="2" Margin="0,8,8,8" Padding="12,10"
-                Background="{StaticResource SurfaceBrush}"
+                Background="{StaticResource SurfaceRaisedBrush}"
                 BorderBrush="{StaticResource BorderBrushFlat}"
                 BorderThickness="1"
                 CornerRadius="6">

@@ -79,6 +79,7 @@ namespace OpenRPA
         {
             NotifyPropertyChanged("wsstate");
             NotifyPropertyChanged("wsmsgqueue");
+            NotifyPropertyChanged("IsConnected");
         }
         public bool IsOnScreen(System.Drawing.Point pos)
         {
@@ -143,6 +144,8 @@ namespace OpenRPA
         public void MainWindow_WebSocketClient_OnOpen()
         {
             Log.FunctionIndent("MainWindow", "MainWindow_WebSocketClient_OnOpen");
+            NotifyPropertyChanged("IsConnected");
+            NotifyPropertyChanged("wsstate");
             if (first_connect)
             {
                 GenericTools.RunUI(() =>
