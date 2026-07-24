@@ -8,35 +8,84 @@
              xmlns:swd="clr-namespace:System.Activities.Presentation;assembly=System.Activities.Presentation"
              xmlns:swd1="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800" Padding="0" Margin="0,0,0,0">
+             d:DesignHeight="450" d:DesignWidth="800" Padding="0" Margin="0"
+             Background="{StaticResource SurfaceRaisedBrush}"
+             FontFamily="Segoe UI" FontSize="12">
     <UserControl.Resources>
         <local:ToolTipConvertor x:Key="ToolTipConvertor"/>
         <SolidColorBrush x:Uid="SolidColorBrush_3" x:Key="WorkflowViewElementSelectedBackground" Color="{x:Static swd:WorkflowDesignerColors.WorkflowViewElementSelectedBackgroundColor}" />
 
+        <!-- Force toolbox icons to a consistent 16x16 (fixes oversized Delay etc.) -->
+        <Style TargetType="{x:Type Image}">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="MaxWidth" Value="16" />
+            <Setter Property="MaxHeight" Value="16" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+
+        <Style x:Key="ToolboxCategoryStyle" TargetType="{x:Type TreeViewItem}">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="6,6" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource HoverSurfaceBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource PressedSurfaceBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ToolboxToolItemStyle" TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+            <Setter Property="ToolTip" Value="{Binding Converter={StaticResource ToolTipConvertor}}" />
+            <Setter x:Uid="Setter_130" Property="AutomationProperties.Name" Value="{Binding Path=ToolboxItem.DisplayName}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Margin" Value="2,1"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Background" Value="{StaticResource HoverSurfaceBrush}"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                    <Setter Property="Background" Value="{StaticResource PressedSurfaceBrush}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </UserControl.Resources>
-    <Grid>
-        <toolbox:ToolboxControl x:Name="tb">
+    <Border Background="{StaticResource SurfaceRaisedBrush}" Padding="4,6,4,4">
+        <toolbox:ToolboxControl x:Name="tb"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0">
+            <toolbox:ToolboxControl.CategoryItemStyle>
+                <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource ToolboxCategoryStyle}" />
+            </toolbox:ToolboxControl.CategoryItemStyle>
             <toolbox:ToolboxControl.ToolItemStyle>
-                <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource {x:Type TreeViewItem}}">
-                    <Setter Property="ToolTip" Value="{Binding Converter={StaticResource ToolTipConvertor }}" />
-                    <Setter x:Uid="Setter_130" Property="AutomationProperties.Name" Value="{Binding Path=ToolboxItem.DisplayName}"/>
-                    <Setter x:Uid="Setter_65" Property="FontWeight" Value="Normal"/>
-                    <Setter x:Uid="Setter_66" Property="BorderThickness" Value="1"/>
-                    <Setter x:Uid="Setter_67" Property="BorderBrush" Value="{x:Null}"/>
-                    <Style.Triggers>
-                        <Trigger x:Uid="Trigger_2" Property="IsMouseOver" Value="True">
-                            <Setter x:Uid="Setter_68" Property="BorderBrush" Value="{StaticResource WorkflowViewElementSelectedBackground}"/>
-                            <Setter x:Uid="Setter_69" Property="Background" Value="{StaticResource WorkflowViewElementSelectedBackground}"/>
-                        </Trigger>
-                        <Trigger x:Uid="Trigger_3" Property="IsSelected" Value="True">
-                            <Setter x:Uid="Setter_70" Property="BorderBrush" Value="{StaticResource WorkflowViewElementSelectedBackground}"/>
-                            <Setter x:Uid="Setter_70_" Property="Background" Value="{StaticResource WorkflowViewElementSelectedBackground}"/>
-                            <Setter x:Uid="Setter_71" Property="FontWeight" Value="Bold"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
+                <Style TargetType="{x:Type TreeViewItem}" BasedOn="{StaticResource ToolboxToolItemStyle}" />
             </toolbox:ToolboxControl.ToolItemStyle>
         </toolbox:ToolboxControl>
-
-    </Grid>
+    </Border>
 </UserControl>

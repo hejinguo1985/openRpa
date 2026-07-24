@@ -1,0 +1,37 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Premium tech palette: cool slate + sapphire cyan -->
+    <Color x:Key="AppBgColor">#FFDDE7F2</Color>
+    <Color x:Key="SurfaceColor">#FFEDF3FA</Color>
+    <Color x:Key="SurfaceRaisedColor">#FFF7FAFD</Color>
+    <Color x:Key="BorderColor">#FF9EB6D0</Color>
+    <Color x:Key="AccentColor">#FF0B6E99</Color>
+    <Color x:Key="AccentHoverColor">#FF0891B2</Color>
+    <Color x:Key="AccentBrightColor">#FF22D3EE</Color>
+    <Color x:Key="StatusBgColor">#FF05101C</Color>
+    <Color x:Key="StatusFgColor">#FFC8D9EE</Color>
+    <Color x:Key="MutedFgColor">#FF3D5570</Color>
+    <Color x:Key="PrimaryTextColor">#FF0A1628</Color>
+    <Color x:Key="HoverSurfaceColor">#FFD5EAF6</Color>
+    <Color x:Key="PressedSurfaceColor">#FFB9DDF0</Color>
+    <Color x:Key="SearchBgColor">#FFFFFFFF</Color>
+    <Color x:Key="SearchBorderColor">#FF0B6E99</Color>
+
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="{StaticResource AppBgColor}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaisedColor}" />
+    <SolidColorBrush x:Key="BorderBrushFlat" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBrightColor}" />
+    <SolidColorBrush x:Key="StatusBackgroundBrush" Color="{StaticResource StatusBgColor}" />
+    <SolidColorBrush x:Key="StatusForegroundBrush" Color="{StaticResource StatusFgColor}" />
+    <SolidColorBrush x:Key="MutedForegroundBrush" Color="{StaticResource MutedFgColor}" />
+    <SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PrimaryTextColor}" />
+    <SolidColorBrush x:Key="HoverSurfaceBrush" Color="{StaticResource HoverSurfaceColor}" />
+    <SolidColorBrush x:Key="PressedSurfaceBrush" Color="{StaticResource PressedSurfaceColor}" />
+    <SolidColorBrush x:Key="SearchBackgroundBrush" Color="{StaticResource SearchBgColor}" />
+    <SolidColorBrush x:Key="SearchBorderBrush" Color="{StaticResource SearchBorderColor}" />
+
+</ResourceDictionary>

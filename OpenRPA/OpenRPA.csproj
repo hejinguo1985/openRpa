@@ -435,6 +435,12 @@
 		<EmbeddedResource Include="Resources\snippet.png" />
 	</ItemGroup>
 	<ItemGroup>
+		<Page Include="Themes\Palette.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
+		<Page Include="Themes\FlatChrome.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
 		<Page Include="MainWindow.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>

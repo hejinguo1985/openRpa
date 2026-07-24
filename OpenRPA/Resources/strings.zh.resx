@@ -636,6 +636,9 @@
 	<data name="plugins" xml:space="preserve">
     <value>插件</value>
   </data>
+	<data name="workitemqueues" xml:space="preserve">
+    <value>工作队列</value>
+  </data>
 	<data name="record" xml:space="preserve">
     <value>录制</value>
   </data>

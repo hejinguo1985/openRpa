@@ -1210,6 +1210,6 @@
     <value>Workflow</value>
   </data>
   <data name="workitemqueues" xml:space="preserve">
-    <value>Work Item Queues</value>
+    <value>Work Queues</value>
   </data>
 </root>

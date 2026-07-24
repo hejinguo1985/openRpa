@@ -14,15 +14,11 @@
     -->
     <Application.Resources>
         <ResourceDictionary>
-<!--             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="pack://application:,,,/ToastNotifications.Messages;component/Themes/Default.xaml"/>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Palette.xaml"/>
+                <ResourceDictionary Source="Themes/FlatChrome.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-            -->
-
-            <!--You have to add other style here only-->
-
         </ResourceDictionary>
-         
     </Application.Resources>
     
 </Application>

@@ -34,8 +34,37 @@ namespace OpenRPA.Views
             DataContext = this;
             // toolborder.Child = InitializeActivitiesToolbox();
             InitializeActivitiesToolbox();
+            tb.Loaded += (s, e) => Dispatcher.BeginInvoke(new Action(() => NormalizeToolboxIcons(tb)),
+                System.Windows.Threading.DispatcherPriority.Loaded);
+            tb.AddHandler(TreeViewItem.ExpandedEvent, new RoutedEventHandler((s, e) =>
+            {
+                Dispatcher.BeginInvoke(new Action(() => NormalizeToolboxIcons(tb)),
+                    System.Windows.Threading.DispatcherPriority.Background);
+            }), true);
             Log.FunctionOutdent("WFToolbox", "WFToolbox");
             Instance = this;
+        }
+        private static void NormalizeToolboxIcons(DependencyObject root)
+        {
+            if (root == null) return;
+            var count = VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                var child = VisualTreeHelper.GetChild(root, i);
+                if (child is Image img)
+                {
+                    img.Width = 16;
+                    img.Height = 16;
+                    img.MaxWidth = 16;
+                    img.MaxHeight = 16;
+                    img.Stretch = Stretch.Uniform;
+                    img.SnapsToDevicePixels = true;
+                    RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
+                    if (img.Margin.Right < 4)
+                        img.Margin = new Thickness(0, 0, 6, 0);
+                }
+                NormalizeToolboxIcons(child);
+            }
         }
         public static WFToolbox Instance = null;
         private string getDisplayName(Type type)

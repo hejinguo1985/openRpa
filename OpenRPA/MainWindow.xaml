@@ -16,19 +16,107 @@
         KeyUp="Window_KeyUp"
         Title="OpenRPA"
         x:Uid="title"
-         Height="750" Width="1200">
+        Height="750" Width="1200"
+        Background="{StaticResource AppBackgroundBrush}"
+        FontFamily="Segoe UI"
+        FontSize="12"
+        TextOptions.TextFormattingMode="Display">
 
     <Window.Resources>
         <local:BindingProxy x:Key="proxy" Data="{Binding}" />
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Consistent spacing tokens (palette lives in App.xaml) -->
+        <Thickness x:Key="SpaceXs">2</Thickness>
+        <Thickness x:Key="SpaceSm">4</Thickness>
+        <Thickness x:Key="SpaceMd">8</Thickness>
+        <Thickness x:Key="OptionRowMargin">0,1,0,1</Thickness>
+        <Thickness x:Key="OptionLabelMargin">6,0,0,0</Thickness>
+        <Thickness x:Key="PanelPadding">4</Thickness>
+
+        <Style x:Key="RibbonOptionRow" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Margin" Value="{StaticResource OptionRowMargin}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+        <Style x:Key="RibbonOptionLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="{StaticResource OptionLabelMargin}" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <!-- Settings ribbon: compact so 3 rows fit above group title without clipping -->
+        <Style x:Key="SettingsClearCheckStyle" TargetType="CheckBox" BasedOn="{StaticResource RibbonCompactCheckStyle}">
+            <Setter Property="Margin" Value="0,1,16,1" />
+            <Setter Property="MinWidth" Value="132" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style x:Key="FlatPanelButton" TargetType="Button" BasedOn="{StaticResource TechFlatButton}">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Margin" Value="{StaticResource SpaceXs}" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="FlatLogTextBox" TargetType="TextBox">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="{StaticResource SpaceSm}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+        </Style>
+        <Style x:Key="FlatStatusBar" TargetType="StatusBar">
+            <Setter Property="Background" Value="{StaticResource StatusBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource StatusForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Height" Value="28" />
+        </Style>
+        <Style TargetType="StatusBarItem">
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource StatusForegroundBrush}" />
+        </Style>
     </Window.Resources>
-    <Grid>
+    <Grid Background="{StaticResource AppBackgroundBrush}">
         <Grid.RowDefinitions>
-            <RowDefinition  Height="120" />
+            <RowDefinition Height="4" />
+            <!-- Header fits 3 compact settings rows + group titles -->
+            <RowDefinition Height="142" />
             <RowDefinition />
-            <RowDefinition Height="25"/>
+            <RowDefinition Height="28" />
         </Grid.RowDefinitions>
-        <Ribbon DockPanel.Dock="Top" Margin="0,-22,0,0" Grid.Row="0" PreviewMouseWheel="SearchBox_PreviewMouseWheel" x:Name="MainRibbon">
+
+        <!-- Premium accent strip -->
+        <Border Grid.Row="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#FF05101C" Offset="0" />
+                    <GradientStop Color="#FF0B6E99" Offset="0.35" />
+                    <GradientStop Color="#FF0891B2" Offset="0.7" />
+                    <GradientStop Color="#FF22D3EE" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+
+        <!-- Do NOT clip: group headers / labels must remain visible -->
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushFlat}" BorderThickness="0,0,0,1"
+                ClipToBounds="False">
+                <Ribbon Margin="0,-20,0,0"
+                        HorizontalAlignment="Stretch"
+                        PreviewMouseWheel="SearchBox_PreviewMouseWheel" x:Name="MainRibbon"
+                        Background="Transparent"
+                        Foreground="{StaticResource PrimaryTextBrush}"
+                        BorderThickness="0">
             <Ribbon.ApplicationMenu>
                 <RibbonApplicationMenu SmallImageSource="/OpenRPA;component/Resources/Buttons/Export.png">
                     <RibbonApplicationMenuItem Header="{x:Static or:strings.settingsfile}" ImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
@@ -71,8 +159,10 @@
                 xmlns:local="clr-namespace:OpenRPA"  Header="{x:Static or:strings.general}" x:Name="tabGeneral"
                
                 >
+                <!-- One large button per column (一行一个) -->
                 <RibbonGroup Header="{x:Static or:strings.files}" PreviewMouseWheel="SearchBox_PreviewMouseWheel">
-                    <RibbonMenuButton x:Name="ButtonNew" Label="{x:Static or:strings.mainnew}" LargeImageSource="/OpenRPA;component/Resources/Buttons/New.png">
+                    <RibbonMenuButton x:Name="ButtonNew" Label="{x:Static or:strings.mainnew}"
+                                      LargeImageSource="/OpenRPA;component/Resources/Buttons/New.png">
                         <RibbonMenuItem Header="{x:Static or:strings.newworkflow}"
                                 Command="{Binding Data.NewWorkflowCommand, Source={StaticResource proxy}}" 
                                 CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" KeyTip="N" />
@@ -81,110 +171,197 @@
                                 CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
                     </RibbonMenuButton>
 
-                    <RibbonButton Label="{x:Static or:strings.save}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Save.png" 
+                    <RibbonButton Label="{x:Static or:strings.save}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Save.png"
                                   Command="{Binding Data.SaveCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" KeyTip="S" />
-                    <RibbonButton Label="{x:Static or:strings.open}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
+                    <RibbonButton Label="{x:Static or:strings.open}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png"
                                   Command="{Binding Data.OpenCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.copy}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Copy.png" 
+                    <RibbonButton Label="{x:Static or:strings.copy}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Copy.png"
                                   Command="{Binding Data.CopyCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.delete}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Delete.png" 
+                    <RibbonButton Label="{x:Static or:strings.delete}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Delete.png"
                                   Command="{Binding Data.DeleteCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.permissions}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Permissions.png" 
+                    <RibbonButton Label="{x:Static or:strings.permissions}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Permissions.png"
                                   Command="{Binding Data.PermissionsCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.main_reload}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Reload.png" 
+                    <RibbonButton Label="{x:Static or:strings.main_reload}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Reload.png"
                                   Command="{Binding Data.ReloadCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.import}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Import.png" 
+                    <RibbonButton Label="{x:Static or:strings.import}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Import.png"
                                   Command="{Binding Data.ImportCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.export}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Export.png" 
+                    <RibbonButton Label="{x:Static or:strings.export}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Export.png"
                                   Command="{Binding Data.ExportCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
                 </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.runtime}">
-                    <RibbonButton Label="{x:Static or:strings.play}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Play.png" 
+                    <RibbonButton Label="{x:Static or:strings.play}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Play.png"
                                   Command="{Binding Data.PlayCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}"/>
-                    <RibbonButton Label="{x:Static or:strings.stop}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Stop.png" 
+                    <RibbonButton Label="{x:Static or:strings.stop}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Stop.png"
                                   Command="{Binding Data.StopCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.record}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Record.png"
+                    <RibbonButton Label="{x:Static or:strings.record}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Record.png"
                                   Command="{Binding Data.RecordCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding VisualTracking}" Command="{Binding Data.VisualTrackingCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.visualtracking}"></TextBlock>
-
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding SlowMotion}" Command="{Binding Data.SlowMotionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"  />
-                        <TextBlock Text="{x:Static or:strings.slowmotion}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Minimize}" Command="{Binding Data.MinimizeCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"  />
-                        <TextBlock Text="{x:Static or:strings.minimize}"></TextBlock>
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="6,0,4,0">
+                        <CheckBox Style="{StaticResource RibbonCompactCheckStyle}"
+                                  Content="{x:Static or:strings.visualtracking}"
+                                  IsChecked="{Binding VisualTracking}"
+                                  Command="{Binding Data.VisualTrackingCommand, Source={StaticResource proxy}}"
+                                  CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        <CheckBox Style="{StaticResource RibbonCompactCheckStyle}"
+                                  Content="{x:Static or:strings.slowmotion}"
+                                  IsChecked="{Binding SlowMotion}"
+                                  Command="{Binding Data.SlowMotionCommand, Source={StaticResource proxy}}"
+                                  CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        <CheckBox Style="{StaticResource RibbonCompactCheckStyle}"
+                                  Content="{x:Static or:strings.minimize}"
+                                  IsChecked="{Binding Minimize}"
+                                  Command="{Binding Data.MinimizeCommand, Source={StaticResource proxy}}"
+                                  CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
                     </StackPanel>
                 </RibbonGroup>
+                <!-- Search sits directly after 运行 -->
                 <RibbonGroup Header="{x:Static or:strings.ribbon_search}">
-                    <input:AutoCompleteBox Width="80"
-                                           x:Name="SearchBox" 
-                                           FilterMode="None"
-                                           IsTextCompletionEnabled="False"
-                                           Placeholder="{x:Static or:strings.ribbon_search}"
-                                           SelectionChanged="SearchBox_SelectionChanged"
-                                           Populating="SearchBox_Populating"
-                                           MinimumPopulateDelay="200"
-                                           ValueMemberPath="name"
-                                           PreviewLostKeyboardFocus="SearchBox_PreviewLostKeyboardFocus"
-                                           KeyUp="SearchBox_KeyUp"
-            >
-                        <input:AutoCompleteBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <Image Width="16" Height="16" Source="{Binding ImageSource, Mode=OneWay}" />
-                                    <TextBlock Margin="5,0,0,0" Text="{Binding Text, Mode=OneWay}" VerticalAlignment="Center" />
-                                    <TextBlock FontWeight="Bold" Margin="5,0,0,0"  Text="{Binding Header, Mode=OneWay}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </input:AutoCompleteBox.ItemTemplate>
-                    </input:AutoCompleteBox>
+                    <DockPanel Width="420" Height="52" Margin="2,0,4,0" VerticalAlignment="Center" LastChildFill="True">
+                        <!-- Status: larger dot + higher-contrast labels -->
+                        <Border DockPanel.Dock="Right"
+                                Background="#FFE8F2FA"
+                                CornerRadius="4"
+                                Padding="10,6"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center"
+                                         StrokeThickness="1.5">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <!-- Offline: red -->
+                                            <Setter Property="Fill" Value="#FFEF4444" />
+                                            <Setter Property="Stroke" Value="#FFDC2626" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                    <!-- Online: green -->
+                                                    <Setter Property="Fill" Value="#FF22C55E" />
+                                                    <Setter Property="Stroke" Value="#FF16A34A" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock Text="OpenRPA" FontWeight="Bold" FontSize="12"
+                                           Foreground="{StaticResource PrimaryTextBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ElementName=lblVersion, Path=Text}" FontSize="12"
+                                           Foreground="{StaticResource PrimaryTextBrush}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="6,0,0,0" Opacity="0.75" />
+                                <TextBlock Text="|" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           VerticalAlignment="Center" Margin="8,0" />
+                                <TextBlock FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="离线" />
+                                            <Setter Property="Foreground" Value="#FFDC2626" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                    <Setter Property="Text" Value="在线" />
+                                                    <Setter Property="Foreground" Value="#FF16A34A" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding wsmsgqueue}" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{StaticResource MutedForegroundBrush}"
+                                           VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Single search field border (no outer+inner double frame) -->
+                        <Border Background="White"
+                                BorderBrush="{StaticResource AccentBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="5"
+                                Padding="8,4"
+                                VerticalAlignment="Center">
+                            <input:AutoCompleteBox Height="28"
+                                                   MinWidth="140"
+                                                   HorizontalAlignment="Stretch"
+                                                   VerticalAlignment="Center"
+                                                   Padding="4,2"
+                                                   FontSize="13"
+                                                   Background="Transparent"
+                                                   BorderThickness="0"
+                                                   Foreground="{StaticResource PrimaryTextBrush}"
+                                                   x:Name="SearchBox"
+                                                   FilterMode="None"
+                                                   IsTextCompletionEnabled="False"
+                                                   Placeholder="{x:Static or:strings.ribbon_search}"
+                                                   SelectionChanged="SearchBox_SelectionChanged"
+                                                   Populating="SearchBox_Populating"
+                                                   MinimumPopulateDelay="200"
+                                                   ValueMemberPath="name"
+                                                   PreviewLostKeyboardFocus="SearchBox_PreviewLostKeyboardFocus"
+                                                   KeyUp="SearchBox_KeyUp"
+                                                   PreviewMouseWheel="SearchBox_PreviewMouseWheel">
+                                <input:AutoCompleteBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="2,2">
+                                            <Image Width="16" Height="16" Source="{Binding ImageSource, Mode=OneWay}" />
+                                            <TextBlock Margin="6,0,0,0" Text="{Binding Text, Mode=OneWay}" VerticalAlignment="Center" />
+                                            <TextBlock FontWeight="SemiBold" Margin="6,0,0,0" Text="{Binding Header, Mode=OneWay}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </input:AutoCompleteBox.ItemTemplate>
+                            </input:AutoCompleteBox>
+                        </Border>
+                    </DockPanel>
                 </RibbonGroup>
                 <RibbonGroup Header="" Visibility="{Binding Path=Setting_ShowChildSessions, Converter={StaticResource BoolToVis}}"
                              HorizontalAlignment="Center">
-                    <RibbonButton Label="{x:Static or:strings.childsession}" LargeImageSource="/OpenRPA;component/Resources/Buttons/picture_in_picture.png" 
-                                  Click="RibbonButton_Click"
-                                   />
-                    <RibbonButton Label="{x:Static or:strings.playinchildsession}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Play.png" 
+                    <RibbonButton Label="{x:Static or:strings.childsession}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/picture_in_picture.png"
+                                  Click="RibbonButton_Click" />
+                    <RibbonButton Label="{x:Static or:strings.playinchildsession}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Play.png"
                                   Command="{Binding Data.PlayInChildCommand, Source={StaticResource proxy}}" 
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}"/>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="{x:Static or:strings.settings}">
                 <RibbonGroup Header="{x:Static or:strings.cancelkey}">
-                    <StackPanel>
-                        <TextBox x:Name="cancelkey" GotKeyboardFocus="Cancelkey_GotKeyboardFocus" Width="80" Height="25" />
+                    <StackPanel Margin="{StaticResource SpaceSm}">
+                        <TextBox x:Name="cancelkey" GotKeyboardFocus="Cancelkey_GotKeyboardFocus"
+                                 Width="100" Height="24" Padding="4,2"
+                                 BorderBrush="{StaticResource BorderBrushFlat}" BorderThickness="1" />
                     </StackPanel>
                 </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.tesseract}">
-                    <StackPanel>
+                    <StackPanel Margin="{StaticResource SpaceSm}">
                         <ribbon:RibbonComboBox>
                             <ribbon:RibbonGallery SelectedItem="{Binding Path=defaultocrlangs}">
                                 <ribbon:RibbonGalleryCategory ItemsSource="{Binding OCRlangs}" />
                             </ribbon:RibbonGallery>
                         </ribbon:RibbonComboBox>
-                        <RibbonButton Content="{x:Static or:strings.download}" Click="TesseractLang_Click"></RibbonButton>
+                        <RibbonButton Content="{x:Static or:strings.download}" Click="TesseractLang_Click" Margin="0,4,0,0" />
                     </StackPanel>
 
                 </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.uilanguage}">
-                    <StackPanel>
+                    <StackPanel Margin="{StaticResource SpaceSm}">
                         <ribbon:RibbonComboBox>
                             <ribbon:RibbonGallery SelectedItem="{Binding Path=defaultuilocal}" SelectedValuePath="Value" >
                                 <ribbon:RibbonGalleryCategory ItemsSource="{Binding uilocals}" DisplayMemberPath="Name"  />
@@ -193,128 +370,134 @@
                     </StackPanel>
 
                 </RibbonGroup>
-                <RibbonGroup Header="{x:Static or:strings.browseraddons}">
-                    <RibbonButton Label="{x:Static or:strings.chrome}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenChrome.png" 
-                                  Command="{Binding Data.OpenChromePageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.firefox}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenFirefox.png" 
-                                  Command="{Binding Data.OpenFirefoxPageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.edge}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenEdge.png" 
-                                  Command="{Binding Data.OpenEdgePageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-
-                </RibbonGroup>
-                <RibbonGroup Header="{x:Static or:strings.plugins}">
-                    <RibbonButton Label="{x:Static or:strings.detectors}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
-                                  Command="{Binding Data.DetectorsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.workitemqueues}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
-                                  Command="{Binding Data.WorkItemQueuesCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.runplugins}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
-                                  Command="{Binding Data.RunPluginsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                    <RibbonButton Label="{x:Static or:strings.recorderplugins}" LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png" 
-                                  Command="{Binding Data.RecorderPluginsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.runtime}">
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_record_overlay}" Command="{Binding Data.VisualTrackingCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.recordingoverlay}"></TextBlock>
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="4,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.recordingoverlay}"
+                                      IsChecked="{Binding Setting_record_overlay}"
+                                      Command="{Binding Data.VisualTrackingCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.usesendkeys}"
+                                      IsChecked="{Binding Setting_use_sendkeys}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.usevirtualclicks}"
+                                      IsChecked="{Binding Setting_use_virtual_click}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.animatemouse}"
+                                      IsChecked="{Binding Setting_use_animate_mouse}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.main_settings_recording_add_to_designer}"
+                                      IsChecked="{Binding Setting_recording_add_to_designer}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                      ToolTip="{x:Static or:strings.main_settings_recording_add_to_designer}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.main_settings_enable_child_sessions}"
+                                      IsChecked="{Binding Setting_IsChildSessionsEnabled}"
+                                      Command="{Binding Data.ChildSessionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                      ToolTip="{x:Static or:strings.main_settings_enable_child_sessions}" />
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_use_sendkeys}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.usesendkeys}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_use_virtual_click}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.usevirtualclicks}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_use_animate_mouse}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.animatemouse}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_recording_add_to_designer}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.main_settings_recording_add_to_designer}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" >
-                        <RibbonCheckBox IsChecked="{Binding Setting_IsChildSessionsEnabled}" Command="{Binding Data.ChildSessionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.main_settings_enable_child_sessions}"></TextBlock>
-                    </StackPanel>
-                    <!--<StackPanel Orientation="Horizontal">
-                        <RibbonTextBox Text="{Binding Setting_use_postwait}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"  />
-                        <TextBlock Text="{x:Static or:strings.clickpostwait}"></TextBlock>
-                    </StackPanel>-->
                 </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.logging}">
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_output}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.output}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_warning}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.warning}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_debug}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.debug}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.verbose}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_selector}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.selector}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_selector_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.selectorverbose}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_network}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.selectornetwork}"></TextBlock>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <RibbonCheckBox IsChecked="{Binding Setting_log_activity}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
-                                        CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
-                        <TextBlock Text="{x:Static or:strings.selectoractivity}"></TextBlock>
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center" Margin="4,0,6,0">
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.output}"
+                                      IsChecked="{Binding Setting_log_output}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.warning}"
+                                      IsChecked="{Binding Setting_log_warning}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.debug}"
+                                      IsChecked="{Binding Setting_log_debug}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.verbose}"
+                                      IsChecked="{Binding Setting_log_verbose}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.selector}"
+                                      IsChecked="{Binding Setting_log_selector}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.selectorverbose}"
+                                      IsChecked="{Binding Setting_log_selector_verbose}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                      ToolTip="{x:Static or:strings.selectorverbose}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.selectornetwork}"
+                                      IsChecked="{Binding Setting_log_network}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                            <CheckBox Style="{StaticResource SettingsClearCheckStyle}" Content="{x:Static or:strings.selectoractivity}"
+                                      IsChecked="{Binding Setting_log_activity}"
+                                      Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
+                        </StackPanel>
                     </StackPanel>
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="{x:Static or:strings.tools}">
+                <RibbonGroup Header="{x:Static or:strings.browseraddons}">
+                    <RibbonButton Label="{x:Static or:strings.chrome}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenChrome.png"
+                                  Command="{Binding Data.OpenChromePageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                    <RibbonButton Label="{x:Static or:strings.firefox}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenFirefox.png"
+                                  Command="{Binding Data.OpenFirefoxPageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                    <RibbonButton Label="{x:Static or:strings.edge}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenEdge.png"
+                                  Command="{Binding Data.OpenEdgePageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                </RibbonGroup>
+                <RibbonGroup Header="{x:Static or:strings.plugins}">
+                    <RibbonButton Label="{x:Static or:strings.detectors}"
+                                  ToolTip="{x:Static or:strings.detectors}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png"
+                                  Command="{Binding Data.DetectorsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                    <RibbonButton Label="{x:Static or:strings.workitemqueues}"
+                                  ToolTip="Work Item Queues"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png"
+                                  Command="{Binding Data.WorkItemQueuesCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                    <RibbonButton Label="{x:Static or:strings.runplugins}"
+                                  ToolTip="{x:Static or:strings.runplugins}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png"
+                                  Command="{Binding Data.RunPluginsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                    <RibbonButton Label="{x:Static or:strings.recorderplugins}"
+                                  ToolTip="{x:Static or:strings.recorderplugins}"
+                                  LargeImageSource="/OpenRPA;component/Resources/Buttons/Open.png"
+                                  Command="{Binding Data.RecorderPluginsCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
+                </RibbonGroup>
                 <RibbonGroup Header="{x:Static or:strings.tools_change_type}">
-                    <RibbonButton Label="{x:Static or:strings.tools_swap_sendkeys}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png" 
-                                  Command="{Binding Data.SwapSendKeysCommand, Source={StaticResource proxy}}" 
+                    <RibbonButton Label="{x:Static or:strings.tools_swap_sendkeys}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png"
+                                  Command="{Binding Data.SwapSendKeysCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.tools_swap_virtualclick}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png" 
-                                  Command="{Binding Data.SwapVirtualClickCommand, Source={StaticResource proxy}}" 
+                    <RibbonButton Label="{x:Static or:strings.tools_swap_virtualclick}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png"
+                                  Command="{Binding Data.SwapVirtualClickCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
-                    <RibbonButton Label="{x:Static or:strings.tools_swap_animate}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png" 
-                                  Command="{Binding Data.SwapAnimateCommand, Source={StaticResource proxy}}" 
+                    <RibbonButton Label="{x:Static or:strings.tools_swap_animate}" LargeImageSource="/OpenRPA;component/Resources/Buttons/swap.png"
+                                  Command="{Binding Data.SwapAnimateCommand, Source={StaticResource proxy}}"
                                   CommandParameter="{Binding ElementName=mainTabControl,Path=SelectedContent}" />
                 </RibbonGroup>
             </RibbonTab>
         </Ribbon>
+        </Border>
 
 
-        <avalonDock:DockingManager Grid.Row="1" x:Name="DManager" ActiveContentChanged="DManager_ActiveContentChanged">
+        <avalonDock:DockingManager Grid.Row="2" x:Name="DManager" ActiveContentChanged="DManager_ActiveContentChanged"
+                                   Background="{StaticResource AppBackgroundBrush}">
             <avalonDock:DockingManager.Theme>
-                <!--<avalonDock:AeroTheme/>-->
-                <avalonDock:VS2010Theme/>
-                <!--<avalonDock:ExpressionDarkTheme/>-->
-                <!--<avalonDock:ExpressionLightTheme/>-->
-                <!--<avalonDock:GenericTheme/>-->
-                <!--<avalonDock:MetroTheme/>-->
+                <!-- Flat docking chrome -->
+                <avalonDock:MetroTheme/>
             </avalonDock:DockingManager.Theme>
             <avalonDock:DockingManager.LayoutItemContainerStyle>
                 <Style TargetType="{x:Type dockctrl:LayoutItem}" >
@@ -331,13 +514,13 @@
                             <avalonDock:LayoutAnchorable x:Name="dockToolbox"  
                             CanClose="False" CanAutoHide="True" CanHide="False" Title="{x:Static or:strings.dock_toolbox}" ContentId="Toolbox" 
                             >
-                                <ContentControl Content="{Binding Toolbox}" Padding="0" Margin="0,0,0,0" />
+                                <ContentControl Content="{Binding Toolbox}" Padding="{StaticResource PanelPadding}" Margin="0" />
                             </avalonDock:LayoutAnchorable>
 
                             <avalonDock:LayoutAnchorable x:Name="dockSnippets" 
                             CanClose="False" CanAutoHide="True" CanHide="False" Title="{x:Static or:strings.dock_snippets}" ContentId="Snippets"
                             >
-                                <ContentControl Content="{Binding Snippets}" Padding="0" Margin="0,0,0,0" />
+                                <ContentControl Content="{Binding Snippets}" Padding="{StaticResource PanelPadding}" Margin="0" />
                             </avalonDock:LayoutAnchorable>
 
                         </avalonDock:LayoutAnchorablePane>                            
@@ -350,7 +533,7 @@
                             <avalonDock:LayoutAnchorablePane>
                                 <avalonDock:LayoutAnchorable CanClose="False" CanAutoHide="True" CanHide="False" Title="{x:Static or:strings.dock_properties}" ContentId="Properties" 
                                                          >
-                                    <ContentControl Content="{Binding Path=LastDesigner.Properties}" Padding="0" Margin="0,0,0,0" />
+                                    <ContentControl Content="{Binding Path=LastDesigner.Properties}" Padding="{StaticResource PanelPadding}" Margin="0" />
                                 </avalonDock:LayoutAnchorable>
                             </avalonDock:LayoutAnchorablePane>
                     </avalonDock:LayoutAnchorablePaneGroup>
@@ -362,37 +545,39 @@
                         <avalonDock:LayoutAnchorGroup>
                                 <avalonDock:LayoutAnchorable
                                 CanClose="False" CanAutoHide="True" CanHide="False"  x:Name="Logging" Title="{x:Static or:strings.dock_logging}" ContentId="Logging" >
-                                    <DockPanel>
-                                        <StackPanel HorizontalAlignment="Left">
-                                            <Button DockPanel.Dock="Top" Height="20" Width="20" Click="clearTraceMessages_Click" >X</Button>
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_output}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                    <DockPanel Background="{StaticResource SurfaceBrush}" LastChildFill="True">
+                                        <StackPanel DockPanel.Dock="Left" HorizontalAlignment="Left" Margin="{StaticResource PanelPadding}"
+                                                    Background="{StaticResource AppBackgroundBrush}">
+                                            <Button Style="{StaticResource FlatPanelButton}" Click="clearTraceMessages_Click" ToolTip="Clear">X</Button>
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_output}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.selectoroutput}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_warning}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_warning}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.warning}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_debug}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_debug}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.debug}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.verbose}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_selector}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_selector}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.selector}"/>
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_selector_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_selector_verbose}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.selectorverbose}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_network}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_network}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.selectornetwork}" />
-                                            <RibbonCheckBox IsChecked="{Binding Setting_log_activity}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
+                                            <RibbonCheckBox Margin="0,2" IsChecked="{Binding Setting_log_activity}" Command="{Binding Data.LoggingOptionCommand, Source={StaticResource proxy}}" 
                                         CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" ToolTip="{x:Static or:strings.selectoractivity}" />
                                         </StackPanel>
-                                        <TextBox DockPanel.Dock="Bottom" Text="{Binding Tracing.TraceMessages}" TextWrapping="Wrap" IsReadOnly="False" Margin="0,0,0,0" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                                        <TextBox Style="{StaticResource FlatLogTextBox}" Text="{Binding Tracing.TraceMessages}" IsReadOnly="False" />
                                     </DockPanel>
                                 </avalonDock:LayoutAnchorable>
 
                                 <avalonDock:LayoutAnchorable
                                                      CanClose="False" CanAutoHide="True" CanHide="False"  x:Name="Output" Title="{x:Static or:strings.dock_output}" ContentId="Output" >
-                                    <DockPanel>
-                                        <StackPanel HorizontalAlignment="Left">
-                                            <Button DockPanel.Dock="Top" Height="20" Width="20" Click="clearOutputMessages_Click" >X</Button>
+                                    <DockPanel Background="{StaticResource SurfaceBrush}" LastChildFill="True">
+                                        <StackPanel DockPanel.Dock="Left" HorizontalAlignment="Left" Margin="{StaticResource PanelPadding}"
+                                                    Background="{StaticResource AppBackgroundBrush}">
+                                            <Button Style="{StaticResource FlatPanelButton}" Click="clearOutputMessages_Click" ToolTip="Clear">X</Button>
                                         </StackPanel>
-                                        <TextBox Text="{Binding Tracing.OutputMessages}" TextWrapping="Wrap" IsReadOnly="False" Margin="0,0,0,0" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                                        <TextBox Style="{StaticResource FlatLogTextBox}" Text="{Binding Tracing.OutputMessages}" IsReadOnly="False" />
                                     </DockPanel>
                                 </avalonDock:LayoutAnchorable>
 
@@ -409,13 +594,15 @@
         </avalonDock:DockingManager>
 
 
-        <StatusBar HorizontalAlignment="Stretch" VerticalAlignment="Center" Grid.Row="2" Height="25" Background="Gray">
-            <StatusBar FocusManager.IsFocusScope="True" x:Name="StatusBar">
+        <StatusBar Style="{StaticResource FlatStatusBar}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Grid.Row="3">
+            <StatusBar FocusManager.IsFocusScope="True" x:Name="StatusBar"
+                       Background="Transparent" BorderThickness="0" Foreground="{StaticResource StatusForegroundBrush}">
                 <StatusBarItem>
                     <Image
                         Source="/OpenRPA;component/Resources/icons/spinner2.png"
                         Width="13"
                         Height="13"
+                        Margin="0,0,4,0"
                         RenderTransformOrigin="0.5, 0.5"
                         Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
                         <Image.RenderTransform>
@@ -437,7 +624,7 @@
                 <StatusBarItem x:Name="LabelStatusBar" Content="{x:Static or:strings.status_disconnected}" />
                 <StatusBarItem x:Name="LabelStatusBar2" Content="{Binding Path=wsstate}" />
                 <StatusBarItem x:Name="LabelStatusBar3" Content="{Binding Path=wsmsgqueue}" />
-                <StatusBarItem VerticalAlignment="Top" HorizontalContentAlignment="Center">
+                <StatusBarItem VerticalAlignment="Center" HorizontalContentAlignment="Center">
                     <ItemsControl x:Name="lvDataBinding">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -446,12 +633,19 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Margin="10,0,10,0" MouseUp="StatusTextBlock_MouseUp"
-                                           >
+                                <TextBlock Margin="8,0" VerticalAlignment="Center" Cursor="Hand"
+                                           Foreground="{StaticResource StatusForegroundBrush}"
+                                           MouseUp="StatusTextBlock_MouseUp">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource StatusForegroundBrush}" />
+                                            <Setter Property="Visibility" Value="Visible" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Status}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                                <!-- Hide SAP offline/status chip from status bar -->
+                                                <DataTrigger Binding="{Binding Name}" Value="SAP">
                                                     <Setter Property="Visibility" Value="Collapsed" />
                                                 </DataTrigger>
                                             </Style.Triggers>

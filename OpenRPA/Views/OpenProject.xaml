@@ -78,15 +78,21 @@
 
     </UserControl.Resources>
 
-    <Grid>
+    <Grid Background="{StaticResource SurfaceRaisedBrush}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="2*" />
+            <ColumnDefinition Width="8" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <TreeView   x:Name="listWorkflows" ItemsSource="{Binding Projects}" BorderThickness="0" Grid.Column="0"  Grid.Row="1" 
+        <Border Grid.Column="0" Margin="8" Padding="6"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushFlat}"
+                BorderThickness="1"
+                CornerRadius="6">
+        <TreeView   x:Name="listWorkflows" ItemsSource="{Binding Projects}" BorderThickness="0" Background="Transparent"
                                        MouseDoubleClick="ListWorkflows_MouseDoubleClick" SelectedItemChanged="listWorkflows_SelectedItemChanged"
                                        DragDrop.Drop="listWorkflows_Drop"
                     PreviewMouseLeftButtonDown="listWorkflows_PreviewMouseLeftButtonDown"
@@ -100,9 +106,14 @@
                     <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <Setter Property="FontWeight" Value="Normal" />
+                    <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                    <Setter Property="Padding" Value="2,3" />
+                    <Setter Property="Margin" Value="0,1" />
                     <Style.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="FontWeight" Value="Bold" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}" />
+                            <Setter Property="Background" Value="{StaticResource HoverSurfaceBrush}" />
                         </Trigger>
                         <DataTrigger Binding="{Binding IsVisible}" Value="False">
                             <Setter Property="Visibility" Value="Collapsed" />
@@ -112,119 +123,109 @@
             </TreeView.ItemContainerStyle>
 
             <TreeView.Resources>
-                <!--<HierarchicalDataTemplate DataType="{x:Type projectbase:Workflow}" ItemsSource="{Binding Workflows}" x:Key="WorkflowTemplate">
-                    -->
-                <!-- DataType="{x:Type projectbase:Workflow}" -->
-                <!--
-                    <StackPanel Orientation="Horizontal">
-                        <Image Source="{Binding StateImage}" Width="16" Height="16" />
-                        <TextBlock Text="{Binding name}" />
-                        <StackPanel.ContextMenu >
-                            <ContextMenu>
-                                <MenuItem Header="{x:Static or:strings.play}" Command="{Binding Data.PlayCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.rename}" Command="{Binding Data.RenameCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.export}" Command="{Binding Data.ExportCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.copyid}" Command="{Binding Data.CopyIDCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.copyrelativefilename}" Command="{Binding Data.CopyRelativeFilenameCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.delete}" Command="{Binding Data.DeleteCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                                <MenuItem Header="{x:Static or:strings.menu_get_server_version}" Command="{Binding Data.GetServerVersionCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
-                            </ContextMenu>
-                        </StackPanel.ContextMenu>
-                    </StackPanel>
-                </HierarchicalDataTemplate>-->
+                <!-- Balanced selection: light cyan bg + dark readable text -->
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#FFD5EAF6" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FF0A1628" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#FFE8F0F8" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#FF0A1628" />
             </TreeView.Resources>
         </TreeView>
-        <StackPanel Grid.Column="1" Grid.Row="0" Grid.RowSpan="2">
+        </Border>
+        <Border Grid.Column="1" Width="1" HorizontalAlignment="Center" Background="{StaticResource BorderBrushFlat}" Margin="0,12" />
+        <Border Grid.Column="2" Margin="0,8,8,8" Padding="12,10"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrushFlat}"
+                BorderThickness="1"
+                CornerRadius="6">
+        <StackPanel>
             <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_edit}" FontWeight="Bold"></TextBlock>
-                <CheckBox 
+                <TextBlock Text="{x:Static or:strings.open_edit}" FontWeight="SemiBold"
+                           Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,8" FontSize="13"></TextBlock>
+                <CheckBox Style="{StaticResource ClearCheckStyle}"
                     IsChecked="{Binding ElementName=listWorkflows, Path=SelectedValue.disable_local_caching}" 
-                    Margin="20,0,0,0" Content="{x:Static or:strings.disable_local_caching}"
-                    Command="{Binding Data.DisableCachingCommand, Source={StaticResource proxy}}" 
-                    ></CheckBox>
-                <CheckBox 
+                    Content="{x:Static or:strings.disable_local_caching}"
+                    Command="{Binding Data.DisableCachingCommand, Source={StaticResource proxy}}" />
+                <CheckBox Style="{StaticResource ClearCheckStyle}"
                     IsChecked="{Binding ElementName=listWorkflows, Path=SelectedValue.Serializable}" 
-                    Margin="20,0,0,0" Content="{x:Static or:strings.disable_serializable}"
-                    Command="{Binding Data.SerializableCommand, Source={StaticResource proxy}}" 
-                    ></CheckBox>
-                <CheckBox 
+                    Content="{x:Static or:strings.disable_serializable}"
+                    Command="{Binding Data.SerializableCommand, Source={StaticResource proxy}}" />
+                <CheckBox Style="{StaticResource ClearCheckStyle}"
                     IsChecked="{Binding ElementName=listWorkflows, Path=SelectedValue.background}" 
-                    Margin="20,0,0,0" Content="{x:Static or:strings.openproject_background}"
-                    Command="{Binding Data.BackgroundCommand, Source={StaticResource proxy}}" 
-                    ></CheckBox>
-                <CheckBox 
+                    Content="{x:Static or:strings.openproject_background}"
+                    Command="{Binding Data.BackgroundCommand, Source={StaticResource proxy}}" />
+                <CheckBox Style="{StaticResource ClearCheckStyle}"
                     IsChecked="{Binding ElementName=listWorkflows, Path=SelectedValue.save_output}" 
-                    Margin="20,0,0,0" Content="{x:Static or:strings.openproject_save_output}"
-                    Command="{Binding Data.SaveOutputCommand, Source={StaticResource proxy}}" 
-                    ></CheckBox>
-                <CheckBox 
+                    Content="{x:Static or:strings.openproject_save_output}"
+                    Command="{Binding Data.SaveOutputCommand, Source={StaticResource proxy}}" />
+                <CheckBox Style="{StaticResource ClearCheckStyle}"
                     IsChecked="{Binding ElementName=listWorkflows, Path=SelectedValue.send_output}" 
-                    Margin="20,0,0,0" Content="{x:Static or:strings.openproject_send_output}"
-                    Command="{Binding Data.SendOutputCommand, Source={StaticResource proxy}}" 
-                    ></CheckBox>
+                    Content="{x:Static or:strings.openproject_send_output}"
+                    Command="{Binding Data.SendOutputCommand, Source={StaticResource proxy}}" />
             </StackPanel>
-            <StackPanel x:Name="EditXAMLPanel">
-                <TextBlock Text="{x:Static or:strings.open_edit}" FontWeight="Bold"></TextBlock>
-                <Button Click="ButtonEditXAML" Margin="20,0,0,0" Content="{x:Static or:strings.open_edit_xaml}"
+            <StackPanel x:Name="EditXAMLPanel" Margin="0,10,0,0">
+                <TextBlock Text="{x:Static or:strings.open_edit}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,6"></TextBlock>
+                <Button Style="{StaticResource TechFlatButton}" Click="ButtonEditXAML" HorizontalAlignment="Left" Content="{x:Static or:strings.open_edit_xaml}"
                         IsEnabled="{Binding IsWorkflowSelected,Mode=OneWay}" ></Button>
             </StackPanel>
-            <StackPanel x:Name="PackageManagerPanel">
-                <TextBlock Text="{x:Static or:strings.open_package_manager}" FontWeight="Bold"></TextBlock>
-                <Button Click="ButtonOpenPackageManager" Margin="20,0,0,0" Content="{x:Static or:strings.open_package_manager}"
+            <StackPanel x:Name="PackageManagerPanel" Margin="0,10,0,0">
+                <TextBlock Text="{x:Static or:strings.open_package_manager}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,6"></TextBlock>
+                <Button Style="{StaticResource TechFlatButton}" Click="ButtonOpenPackageManager" HorizontalAlignment="Left" Content="{x:Static or:strings.open_package_manager}"
                         IsEnabled="{Binding IsWorkflowOrProjectSelected,Mode=OneWay}"></Button>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_name}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.name}" ></TextBlock>
+            <StackPanel Margin="0,10,0,0">
+                <TextBlock Text="{x:Static or:strings.open_name}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.name}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_filename}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.Filename}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_filename}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.Filename}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="Id" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._id}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="Id" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._id}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_culture}" FontWeight="Bold"></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_culture}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}" Margin="0,0,0,4"></TextBlock>
                 <ComboBox 
                 ItemsSource="{Binding Cultures}"
                 DisplayMemberPath="NativeName"
                 SelectedValuePath="Name"
                 SelectedValue="{Binding ElementName=listWorkflows, Path=SelectedValue.culture}"
+                BorderBrush="{StaticResource BorderBrushFlat}" BorderThickness="1" Padding="4,3"
                 >
                 </ComboBox>
 
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_state}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.State}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_state}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.State}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_serializable}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.Serializable}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_serializable}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue.Serializable}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_createdby}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._createdby}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_createdby}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._createdby}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_created}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._created}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_created}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._created}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_modifiedby}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._modifiedby}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_modifiedby}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._modifiedby}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.open_modified}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._modified}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.open_modified}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._modified}" ></TextBlock>
             </StackPanel>
-            <StackPanel>
-                <TextBlock Text="{x:Static or:strings.version}" FontWeight="Bold"></TextBlock>
-                <TextBlock Margin="20,0,0,0" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._version}" ></TextBlock>
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="{x:Static or:strings.version}" FontWeight="SemiBold" Foreground="{StaticResource MutedForegroundBrush}"></TextBlock>
+                <TextBlock Margin="0,4,0,0" Foreground="{StaticResource PrimaryTextBrush}" Text="{Binding ElementName=listWorkflows, Path=SelectedValue._version}" ></TextBlock>
             </StackPanel>
         </StackPanel>
+        </Border>
     </Grid>
 
 
