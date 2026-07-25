@@ -1,0 +1,32 @@
+<Window x:Class="OpenRPA.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:or="clr-namespace:OpenRPA.Resources"
+        Title="{x:Static or:strings.login_title}" Height="240" Width="420" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" x:Name="ServerUrlText" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Foreground="#475569" />
+
+        <TextBlock Grid.Row="1" Text="{x:Static or:strings.login_username}" FontWeight="SemiBold" />
+        <TextBox x:Name="UsernameText" Grid.Row="2" Margin="0,4,0,10" Height="28" Padding="4,2" />
+
+        <TextBlock Grid.Row="3" Text="{x:Static or:strings.login_password}" FontWeight="SemiBold" />
+        <PasswordBox x:Name="PasswordText" Grid.Row="4" Margin="0,4,0,0" Height="28" Padding="4,2"
+                     VerticalAlignment="Top" />
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="{x:Static or:strings.login_button}" Click="Login_Click" Padding="14,4" IsDefault="True" />
+            <Button Content="{x:Static or:strings.button_cancel}" Click="Cancel_Click" Margin="8,0,0,0" Padding="14,4" IsCancel="True" />
+        </StackPanel>
+    </Grid>
+</Window>

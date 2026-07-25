@@ -38,9 +38,6 @@ namespace OpenRPA
     public partial class MainWindow : Window, INotifyPropertyChanged, IMainWindow
     {
         System.Timers.Timer statetimer = null;
-        private DateTime nextLicenseReminderUtc = DateTime.MinValue;
-        private int isShowingLicenseReminder;
-        private int licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
         public MainWindow()
         {
             statetimer = new System.Timers.Timer(200);
@@ -48,9 +45,9 @@ namespace OpenRPA
             statetimer.Start();
 
             Log.FunctionIndent("MainWindow", "MainWindow");
-            System.Diagnostics.Process.GetCurrentProcess().PriorityBoostEnabled = false;
-            System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
-            System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.BelowNormal;
+            System.Diagnostics.Process.GetCurrentProcess().PriorityBoostEnabled = true;
+            System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal;
+            System.Threading.Thread.CurrentThread.Priority = System.Threading.ThreadPriority.Normal;
             InitializeComponent();
             try
             {
@@ -84,9 +81,10 @@ namespace OpenRPA
             NotifyPropertyChanged("wsmsgqueue");
             NotifyPropertyChanged("IsConnected");
             NotifyPropertyChanged("IsServerConnected");
+            NotifyPropertyChanged("ConnectionStatusText");
             NotifyPropertyChanged("LicenseStatus");
             NotifyPropertyChanged("LicenseExpiryStatus");
-            ShowLicenseReminderIfNeeded();
+            NotifyPropertyChanged("CanGenerateLicense");
         }
         public bool IsOnScreen(System.Drawing.Point pos)
         {
@@ -124,9 +122,10 @@ namespace OpenRPA
                 SetStatus("loading Snippets toolbox");
                 Snippets = new Views.Snippets();
                 NotifyPropertyChanged("Snippets");
-                // OnOpen(null);
                 AddHotKeys();
                 LoadLayout();
+                // Show local projects immediately; server sync refreshes in the background.
+                OnOpen(null);
                 if (string.IsNullOrEmpty(Config.local.wsurl))
                 {
                     try
@@ -154,13 +153,9 @@ namespace OpenRPA
             NotifyPropertyChanged("IsConnected");
             NotifyPropertyChanged("IsServerConnected");
             NotifyPropertyChanged("wsstate");
-            GenericTools.RunUI(() =>
-            {
-                foreach (var document in DManager.Layout.Descendents().OfType<LayoutDocument>())
-                {
-                    if (document.Content is Views.OpenProject view) view.RefreshLicenseAccess();
-                }
-            });
+            NotifyPropertyChanged("ConnectionStatusText");
+            NotifyPropertyChanged("CanGenerateLicense");
+            RefreshLicenseStatus();
             if (first_connect)
             {
                 GenericTools.RunUI(() =>
@@ -636,10 +631,30 @@ namespace OpenRPA
                 return global.webSocketClient != null && global.webSocketClient.isConnected;
             }
         }
+        public string SystemNameText
+        {
+            get { return OpenRPA.Resources.strings.openrpa; }
+        }
+        public string AppVersionText
+        {
+            get { return global.version ?? string.Empty; }
+        }
+        public string AppVersionLabel
+        {
+            get
+            {
+                var version = AppVersionText;
+                return string.IsNullOrEmpty(version)
+                    ? OpenRPA.Resources.strings.version
+                    : OpenRPA.Resources.strings.version + " " + version;
+            }
+        }
         public string LicenseStatus
         {
             get
             {
+                // Online (wsurl): show connection status elsewhere; do not show licence text in the status bar.
+                if (UsingOpenFlow) return string.Empty;
                 return LicenseService.GetStatusText();
             }
         }
@@ -647,65 +662,32 @@ namespace OpenRPA
         {
             get
             {
-                return LicenseService.TryGetLicenseExpiry(out var expiresOn)
-                    ? "Licence valid until " + expiresOn.ToString("yyyy-MM-dd")
-                    : string.Empty;
+                if (UsingOpenFlow) return string.Empty;
+                return LicenseService.GetExpiryStatusText();
+            }
+        }
+        public string ConnectionStatusText
+        {
+            get
+            {
+                return IsServerConnected ? OpenRPA.Resources.strings.status_online : OpenRPA.Resources.strings.status_offline;
             }
         }
         internal void RefreshLicenseStatus()
         {
+            NotifyPropertyChanged("SystemNameText");
+            NotifyPropertyChanged("AppVersionText");
+            NotifyPropertyChanged("AppVersionLabel");
             NotifyPropertyChanged("LicenseStatus");
             NotifyPropertyChanged("LicenseExpiryStatus");
-        }
-        private void ShowLicenseReminderIfNeeded()
-        {
-            var requiresLicense = IsLoaded && string.IsNullOrWhiteSpace(Config.local.wsurl) && !LicenseService.TryGetLicenseExpiry(out _);
-            if (!requiresLicense)
-            {
-                nextLicenseReminderUtc = DateTime.MinValue;
-                licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
-                return;
-            }
-            if (DateTime.UtcNow < nextLicenseReminderUtc) return;
-            if (System.Threading.Interlocked.CompareExchange(ref isShowingLicenseReminder, 1, 0) != 0) return;
-
-            Dispatcher.BeginInvoke(new Action(() =>
-            {
-                try
-                {
-                    var dialog = new LicenseWindow(CanGenerateLicense);
-                    dialog.Owner = this;
-                    dialog.ShowDialog();
-                    RefreshLicenseStatus();
-                }
-                finally
-                {
-                    var stillRequiresLicense = string.IsNullOrWhiteSpace(Config.local.wsurl) && !LicenseService.TryGetLicenseExpiry(out _);
-                    if (stillRequiresLicense)
-                    {
-                        nextLicenseReminderUtc = DateTime.UtcNow.AddMilliseconds(licenseReminderDelayMilliseconds);
-                        licenseReminderDelayMilliseconds = Math.Min(
-                            licenseReminderDelayMilliseconds + RobotInstance.ReconnectIncrementMilliseconds,
-                            RobotInstance.ReconnectMaximumDelayMilliseconds);
-                    }
-                    else
-                    {
-                        nextLicenseReminderUtc = DateTime.MinValue;
-                        licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
-                    }
-                    System.Threading.Interlocked.Exchange(ref isShowingLicenseReminder, 0);
-                }
-            }));
+            NotifyPropertyChanged("ConnectionStatusText");
+            NotifyPropertyChanged("CanGenerateLicense");
         }
         public bool CanGenerateLicense
         {
             get
             {
-                var roles = global.webSocketClient?.user?.roles;
-                return roles != null && roles.Any(role =>
-                    string.Equals(role.name, "admin", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(role.name, "admins", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(role.name, "administrator", StringComparison.OrdinalIgnoreCase));
+                return LicenseService.CanGenerateLicense();
             }
         }
         public bool Setting_log_debug
@@ -967,6 +949,7 @@ namespace OpenRPA
         public ICommand ChildSessionCommand { get { return new RelayCommand<object>(OnChildSessionCommand, CanAllways); } }
         public ICommand ExitAppCommand { get { return new RelayCommand<object>(OnExitApp, (e) => true); } }
         public ICommand SettingsCommand { get { return new RelayCommand<object>(OnSettings, CanSettings); } }
+        public ICommand LicenseCommand { get { return new RelayCommand<object>(OnLicense, CanLicense); } }
         public ICommand MinimizeCommand { get { return new RelayCommand<object>(OnMinimize, CanMinimize); } }
         public ICommand VisualTrackingCommand { get { return new RelayCommand<object>(OnVisualTracking, CanVisualTracking); } }
         public ICommand SlowMotionCommand { get { return new RelayCommand<object>(OnSlowMotion, CanSlowMotion); } }
@@ -1725,6 +1708,28 @@ namespace OpenRPA
         private bool CanSettings(object _item)
         {
             return true;
+        }
+        private bool CanLicense(object _item)
+        {
+            return true;
+        }
+        private void OnLicense(object _item)
+        {
+            try
+            {
+                var dialog = new Views.LicenseWindow(CanGenerateLicense)
+                {
+                    Owner = this,
+                    WindowStartupLocation = WindowStartupLocation.CenterOwner
+                };
+                dialog.ShowDialog();
+                RefreshLicenseStatus();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex.ToString());
+                MessageBox.Show(ex.Message);
+            }
         }
         private void OnSettings(object _item)
         {

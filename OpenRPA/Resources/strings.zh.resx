@@ -453,6 +453,9 @@
 	<data name="button_ok" xml:space="preserve">
     <value>确认</value>
   </data>
+	<data name="button_cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
 	<data name="cancelkey" xml:space="preserve">
     <value>取消键</value>
   </data>
@@ -653,6 +656,87 @@
   </data>
 	<data name="ribbon_search" xml:space="preserve">
     <value>搜索</value>
+  </data>
+	<data name="ribbon_status" xml:space="preserve">
+    <value>状态</value>
+  </data>
+	<data name="status_online" xml:space="preserve">
+    <value>在线</value>
+  </data>
+	<data name="status_offline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+	<data name="licence" xml:space="preserve">
+    <value>许可证</value>
+  </data>
+	<data name="licence_generate" xml:space="preserve">
+    <value>生成许可证</value>
+  </data>
+	<data name="licence_apply" xml:space="preserve">
+    <value>应用许可证</value>
+  </data>
+	<data name="licence_mac" xml:space="preserve">
+    <value>MAC 地址</value>
+  </data>
+	<data name="licence_expiry" xml:space="preserve">
+    <value>有效期</value>
+  </data>
+	<data name="licence_select_expiry" xml:space="preserve">
+    <value>请选择有效期。</value>
+  </data>
+	<data name="licence_generated" xml:space="preserve">
+    <value>许可证已生成，可在本机应用或复制到目标机器。</value>
+  </data>
+	<data name="licence_valid_until" xml:space="preserve">
+    <value>许可证有效期至 {0}</value>
+  </data>
+	<data name="licence_invalid" xml:space="preserve">
+    <value>许可证无效。</value>
+  </data>
+	<data name="licence_expired" xml:space="preserve">
+    <value>许可证已过期。</value>
+  </data>
+	<data name="licence_wrong_device" xml:space="preserve">
+    <value>许可证与当前设备不匹配。</value>
+  </data>
+	<data name="licence_missing" xml:space="preserve">
+    <value>尚未配置许可证。</value>
+  </data>
+	<data name="licence_mac_required" xml:space="preserve">
+    <value>需要有效的 MAC 地址。</value>
+  </data>
+	<data name="licence_required_title" xml:space="preserve">
+    <value>需要许可证</value>
+  </data>
+	<data name="licence_required_message" xml:space="preserve">
+    <value>启动应用程序需要有效的许可证。</value>
+  </data>
+	<data name="login_title" xml:space="preserve">
+    <value>登录</value>
+  </data>
+	<data name="login_server" xml:space="preserve">
+    <value>登录到 {0}</value>
+  </data>
+	<data name="login_username" xml:space="preserve">
+    <value>用户名</value>
+  </data>
+	<data name="login_password" xml:space="preserve">
+    <value>密码</value>
+  </data>
+	<data name="login_button" xml:space="preserve">
+    <value>登录</value>
+  </data>
+	<data name="login_username_required" xml:space="preserve">
+    <value>请输入用户名。</value>
+  </data>
+	<data name="login_password_required" xml:space="preserve">
+    <value>请输入密码。</value>
+  </data>
+	<data name="login_required_title" xml:space="preserve">
+    <value>需要登录</value>
+  </data>
+	<data name="login_required_message" xml:space="preserve">
+    <value>请登录后继续。</value>
   </data>
 	<data name="runplugins" xml:space="preserve">
     <value>运行插件</value>

@@ -266,6 +266,9 @@ namespace OpenRPA
                 MessageBox.Show(ex.Message);
             }
 
+            // Prevent licence/login dialogs from becoming MainWindow and shutting the app down on close.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
             if (!EnsureStartupAccess())
             {
                 Shutdown();
@@ -291,17 +294,70 @@ namespace OpenRPA
         }
         private bool EnsureStartupAccess()
         {
-            if (!string.IsNullOrWhiteSpace(Config.local.wsurl)) return true;
-            if (LicenseService.TryGetLicenseExpiry(out _)) return true;
-
-            var dialog = new Views.LicenseWindow(false)
+            // Online mode: prompt for login when credentials are missing, then continue into auto-start.
+            if (!string.IsNullOrWhiteSpace(Config.local.wsurl))
             {
-                WindowStartupLocation = WindowStartupLocation.CenterScreen
-            };
-            dialog.ShowDialog();
+                if (HasStoredLogin()) return true;
+
+                var login = new Views.LoginWindow
+                {
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen
+                };
+                if (login.ShowDialog() == true && HasStoredLogin())
+                {
+                    ClearTransientMainWindow();
+                    return true;
+                }
+
+                MessageBox.Show(OpenRPA.Resources.strings.login_required_message, OpenRPA.Resources.strings.login_required_title,
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return false;
+            }
+
+            // Offline mode: require a valid local licence, then continue into auto-start.
             if (LicenseService.TryGetLicenseExpiry(out _)) return true;
 
-            MessageBox.Show("The licence is invalid or missing. The application cannot start.", "Licence required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            while (true)
+            {
+                var dialog = new Views.LicenseWindow(LicenseService.CanGenerateLicense())
+                {
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen
+                };
+                var accepted = dialog.ShowDialog() == true;
+                ClearTransientMainWindow();
+
+                if (accepted && LicenseService.TryGetLicenseExpiry(out _)) return true;
+
+                // Cancelled, invalid, expired, or wrong device: show reason and allow retry.
+                var result = LicenseService.Check(Config.local.license, out var expiresOn);
+                var detail = result == LicenseCheckResult.Missing && !accepted
+                    ? OpenRPA.Resources.strings.licence_required_message
+                    : LicenseService.Describe(result, expiresOn);
+                var retry = MessageBox.Show(
+                    detail + Environment.NewLine + OpenRPA.Resources.strings.licence_required_message,
+                    OpenRPA.Resources.strings.licence_required_title,
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Warning);
+                if (retry != MessageBoxResult.Yes) return false;
+            }
+        }
+
+        private static void ClearTransientMainWindow()
+        {
+            var current = Current?.MainWindow;
+            if (current == null) return;
+            if (current is MainWindow || current is AgentWindow) return;
+            Current.MainWindow = null;
+        }
+
+        private static bool HasStoredLogin()
+        {
+            if (!string.IsNullOrWhiteSpace(Config.local.username) && !string.IsNullOrWhiteSpace(Config.local.unsafepassword))
+                return true;
+            if (!string.IsNullOrWhiteSpace(Config.local.username) && Config.local.password != null && Config.local.password.Length > 0)
+                return true;
+            if (Config.local.jwt != null && Config.local.jwt.Length > 0)
+                return true;
             return false;
         }
         private void App_Status(string message)

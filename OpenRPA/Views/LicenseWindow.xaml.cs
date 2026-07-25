@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
+using OpenRPA.Resources;
 
 namespace OpenRPA.Views
 {
@@ -12,7 +13,7 @@ namespace OpenRPA.Views
             GeneratorPanel.Visibility = canGenerate ? Visibility.Visible : Visibility.Collapsed;
             MacAddressText.Text = LicenseService.GetCurrentMacAddress();
             ExpiryDatePicker.SelectedDate = DateTime.Today.AddYears(1);
-            LicenseText.Text = Config.local.license;
+            LicenseText.Text = Config.local.license ?? string.Empty;
             ShowValidation();
         }
 
@@ -20,9 +21,10 @@ namespace OpenRPA.Views
         {
             try
             {
-                if (ExpiryDatePicker.SelectedDate == null) throw new InvalidOperationException("Select an expiry date.");
+                if (ExpiryDatePicker.SelectedDate == null)
+                    throw new InvalidOperationException(strings.licence_select_expiry);
                 LicenseText.Text = LicenseService.Generate(MacAddressText.Text, ExpiryDatePicker.SelectedDate.Value);
-                ValidationMessage.Text = "Licence generated. Copy it to the target machine or apply it here.";
+                ValidationMessage.Text = strings.licence_generated;
                 ValidationMessage.Foreground = Brushes.ForestGreen;
             }
             catch (Exception ex)
@@ -34,37 +36,33 @@ namespace OpenRPA.Views
 
         private void ApplyLicense_Click(object sender, RoutedEventArgs e)
         {
-            Config.local.license = LicenseText.Text.Trim();
-            if (!LicenseService.TryGetLicenseExpiry(out var expiresOn))
+            var license = LicenseText.Text.Trim();
+            Config.local.license = license;
+            var result = LicenseService.Check(license, out var expiresOn);
+            if (result != LicenseCheckResult.Valid)
             {
-                ValidationMessage.Text = "The licence is invalid for this device or has expired.";
+                ValidationMessage.Text = LicenseService.Describe(result, expiresOn);
                 ValidationMessage.Foreground = Brushes.Firebrick;
                 return;
             }
 
             Config.Save();
-            ValidationMessage.Text = "Licence valid until " + expiresOn.ToString("yyyy-MM-dd") + ".";
+            ValidationMessage.Text = LicenseService.Describe(result, expiresOn);
             ValidationMessage.Foreground = Brushes.ForestGreen;
             DialogResult = true;
         }
 
         private void Close_Click(object sender, RoutedEventArgs e)
         {
+            DialogResult = false;
             Close();
         }
 
         private void ShowValidation()
         {
-            if (LicenseService.TryGetLicenseExpiry(out var expiresOn))
-            {
-                ValidationMessage.Text = "Licence valid until " + expiresOn.ToString("yyyy-MM-dd") + ".";
-                ValidationMessage.Foreground = Brushes.ForestGreen;
-            }
-            else
-            {
-                ValidationMessage.Text = "No valid licence is installed for this device.";
-                ValidationMessage.Foreground = Brushes.Firebrick;
-            }
+            var result = LicenseService.Check(Config.local.license, out var expiresOn);
+            ValidationMessage.Text = LicenseService.Describe(result, expiresOn);
+            ValidationMessage.Foreground = result == LicenseCheckResult.Valid ? Brushes.ForestGreen : Brushes.Firebrick;
         }
     }
 }

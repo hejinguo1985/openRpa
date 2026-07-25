@@ -138,10 +138,6 @@
                 BorderThickness="1"
                 CornerRadius="6">
         <StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
-                <Button x:Name="GenerateLicenseButton" Style="{StaticResource TechFlatButton}"
-                        Visibility="Collapsed" Content="Generate licence" Click="GenerateLicenseButton_Click" />
-            </StackPanel>
             <StackPanel>
                 <TextBlock Text="{x:Static or:strings.open_edit}" FontWeight="SemiBold"
                            Foreground="{StaticResource PrimaryTextBrush}" Margin="0,0,0,8" FontSize="13"></TextBlock>

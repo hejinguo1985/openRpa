@@ -3029,6 +3029,88 @@ namespace OpenRPA.Resources {
                 return ResourceManager.GetString("ribbon_search", resourceCulture);
             }
         }
+
+        public static string ribbon_status {
+            get { return ResourceManager.GetString("ribbon_status", resourceCulture); }
+        }
+        public static string status_online {
+            get { return ResourceManager.GetString("status_online", resourceCulture); }
+        }
+        public static string status_offline {
+            get { return ResourceManager.GetString("status_offline", resourceCulture); }
+        }
+        public static string licence {
+            get { return ResourceManager.GetString("licence", resourceCulture); }
+        }
+        public static string licence_generate {
+            get { return ResourceManager.GetString("licence_generate", resourceCulture); }
+        }
+        public static string licence_apply {
+            get { return ResourceManager.GetString("licence_apply", resourceCulture); }
+        }
+        public static string licence_mac {
+            get { return ResourceManager.GetString("licence_mac", resourceCulture); }
+        }
+        public static string licence_expiry {
+            get { return ResourceManager.GetString("licence_expiry", resourceCulture); }
+        }
+        public static string licence_select_expiry {
+            get { return ResourceManager.GetString("licence_select_expiry", resourceCulture); }
+        }
+        public static string licence_generated {
+            get { return ResourceManager.GetString("licence_generated", resourceCulture); }
+        }
+        public static string licence_valid_until {
+            get { return ResourceManager.GetString("licence_valid_until", resourceCulture); }
+        }
+        public static string licence_invalid {
+            get { return ResourceManager.GetString("licence_invalid", resourceCulture); }
+        }
+        public static string licence_expired {
+            get { return ResourceManager.GetString("licence_expired", resourceCulture); }
+        }
+        public static string licence_wrong_device {
+            get { return ResourceManager.GetString("licence_wrong_device", resourceCulture); }
+        }
+        public static string licence_missing {
+            get { return ResourceManager.GetString("licence_missing", resourceCulture); }
+        }
+        public static string licence_mac_required {
+            get { return ResourceManager.GetString("licence_mac_required", resourceCulture); }
+        }
+        public static string licence_required_title {
+            get { return ResourceManager.GetString("licence_required_title", resourceCulture); }
+        }
+        public static string licence_required_message {
+            get { return ResourceManager.GetString("licence_required_message", resourceCulture); }
+        }
+        public static string login_title {
+            get { return ResourceManager.GetString("login_title", resourceCulture); }
+        }
+        public static string login_server {
+            get { return ResourceManager.GetString("login_server", resourceCulture); }
+        }
+        public static string login_username {
+            get { return ResourceManager.GetString("login_username", resourceCulture); }
+        }
+        public static string login_password {
+            get { return ResourceManager.GetString("login_password", resourceCulture); }
+        }
+        public static string login_button {
+            get { return ResourceManager.GetString("login_button", resourceCulture); }
+        }
+        public static string login_username_required {
+            get { return ResourceManager.GetString("login_username_required", resourceCulture); }
+        }
+        public static string login_password_required {
+            get { return ResourceManager.GetString("login_password_required", resourceCulture); }
+        }
+        public static string login_required_title {
+            get { return ResourceManager.GetString("login_required_title", resourceCulture); }
+        }
+        public static string login_required_message {
+            get { return ResourceManager.GetString("login_required_message", resourceCulture); }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Robot/Role.

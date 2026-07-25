@@ -1077,6 +1077,12 @@ namespace OpenRPA
                             }
                         }
                         SetStatus("Creating main window");
+                        // Licence/login dialogs must not block creating the real main window.
+                        var existing = App.Current.MainWindow;
+                        if (existing != null && !(existing is MainWindow) && !(existing is AgentWindow))
+                        {
+                            App.Current.MainWindow = null;
+                        }
                         if (App.Current.MainWindow == null)
                         {
                             App.Current.MainWindow = isagent ? (Window)new AgentWindow() : new MainWindow();
@@ -1087,6 +1093,7 @@ namespace OpenRPA
                             App.Current.MainWindow = new AgentWindow();
                             oldwin.Hide();
                         }
+                        App.Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
                         if (!isagent)
                         {
                             Window = App.Current.MainWindow as IMainWindow;

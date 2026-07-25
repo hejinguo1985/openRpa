@@ -467,6 +467,9 @@
 		<Page Include="Views\LicenseWindow.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
+		<Page Include="Views\LoginWindow.xaml">
+			<Generator>MSBuild:Compile</Generator>
+		</Page>
 		<Page Include="Views\OpenProject.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>

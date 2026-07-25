@@ -208,6 +208,7 @@ namespace OpenRPA
             try
             {
                 _ = wsurl;
+                _ = license;
                 _ = username;
                 _ = jwt;
                 _ = password;
