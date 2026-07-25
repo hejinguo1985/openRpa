@@ -38,6 +38,9 @@ namespace OpenRPA
     public partial class MainWindow : Window, INotifyPropertyChanged, IMainWindow
     {
         System.Timers.Timer statetimer = null;
+        private DateTime nextLicenseReminderUtc = DateTime.MinValue;
+        private int isShowingLicenseReminder;
+        private int licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
         public MainWindow()
         {
             statetimer = new System.Timers.Timer(200);
@@ -80,6 +83,10 @@ namespace OpenRPA
             NotifyPropertyChanged("wsstate");
             NotifyPropertyChanged("wsmsgqueue");
             NotifyPropertyChanged("IsConnected");
+            NotifyPropertyChanged("IsServerConnected");
+            NotifyPropertyChanged("LicenseStatus");
+            NotifyPropertyChanged("LicenseExpiryStatus");
+            ShowLicenseReminderIfNeeded();
         }
         public bool IsOnScreen(System.Drawing.Point pos)
         {
@@ -145,7 +152,15 @@ namespace OpenRPA
         {
             Log.FunctionIndent("MainWindow", "MainWindow_WebSocketClient_OnOpen");
             NotifyPropertyChanged("IsConnected");
+            NotifyPropertyChanged("IsServerConnected");
             NotifyPropertyChanged("wsstate");
+            GenericTools.RunUI(() =>
+            {
+                foreach (var document in DManager.Layout.Descendents().OfType<LayoutDocument>())
+                {
+                    if (document.Content is Views.OpenProject view) view.RefreshLicenseAccess();
+                }
+            });
             if (first_connect)
             {
                 GenericTools.RunUI(() =>
@@ -612,6 +627,85 @@ namespace OpenRPA
                 if (!UsingOpenFlow) return true; // IF working offline, were allways connected, right ?
                 if (global.webSocketClient == null) return false;
                 return global.webSocketClient.isConnected;
+            }
+        }
+        public bool IsServerConnected
+        {
+            get
+            {
+                return global.webSocketClient != null && global.webSocketClient.isConnected;
+            }
+        }
+        public string LicenseStatus
+        {
+            get
+            {
+                return LicenseService.GetStatusText();
+            }
+        }
+        public string LicenseExpiryStatus
+        {
+            get
+            {
+                return LicenseService.TryGetLicenseExpiry(out var expiresOn)
+                    ? "Licence valid until " + expiresOn.ToString("yyyy-MM-dd")
+                    : string.Empty;
+            }
+        }
+        internal void RefreshLicenseStatus()
+        {
+            NotifyPropertyChanged("LicenseStatus");
+            NotifyPropertyChanged("LicenseExpiryStatus");
+        }
+        private void ShowLicenseReminderIfNeeded()
+        {
+            var requiresLicense = IsLoaded && string.IsNullOrWhiteSpace(Config.local.wsurl) && !LicenseService.TryGetLicenseExpiry(out _);
+            if (!requiresLicense)
+            {
+                nextLicenseReminderUtc = DateTime.MinValue;
+                licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
+                return;
+            }
+            if (DateTime.UtcNow < nextLicenseReminderUtc) return;
+            if (System.Threading.Interlocked.CompareExchange(ref isShowingLicenseReminder, 1, 0) != 0) return;
+
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    var dialog = new LicenseWindow(CanGenerateLicense);
+                    dialog.Owner = this;
+                    dialog.ShowDialog();
+                    RefreshLicenseStatus();
+                }
+                finally
+                {
+                    var stillRequiresLicense = string.IsNullOrWhiteSpace(Config.local.wsurl) && !LicenseService.TryGetLicenseExpiry(out _);
+                    if (stillRequiresLicense)
+                    {
+                        nextLicenseReminderUtc = DateTime.UtcNow.AddMilliseconds(licenseReminderDelayMilliseconds);
+                        licenseReminderDelayMilliseconds = Math.Min(
+                            licenseReminderDelayMilliseconds + RobotInstance.ReconnectIncrementMilliseconds,
+                            RobotInstance.ReconnectMaximumDelayMilliseconds);
+                    }
+                    else
+                    {
+                        nextLicenseReminderUtc = DateTime.MinValue;
+                        licenseReminderDelayMilliseconds = RobotInstance.ReconnectInitialDelayMilliseconds;
+                    }
+                    System.Threading.Interlocked.Exchange(ref isShowingLicenseReminder, 0);
+                }
+            }));
+        }
+        public bool CanGenerateLicense
+        {
+            get
+            {
+                var roles = global.webSocketClient?.user?.roles;
+                return roles != null && roles.Any(role =>
+                    string.Equals(role.name, "admin", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(role.name, "admins", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(role.name, "administrator", StringComparison.OrdinalIgnoreCase));
             }
         }
         public bool Setting_log_debug
@@ -1591,7 +1685,7 @@ namespace OpenRPA
         }
         internal void OnDelete2(object sender)
         {
-            DeleteCommand.Execute(SelectedContent);
+            DeleteCommand.Execute(sender);
         }
         private bool CanMinimize(object _item)
         {
@@ -1859,6 +1953,12 @@ namespace OpenRPA
             {
                 try
                 {
+                    if (!RobotInstance.instance.Projects.Any())
+                    {
+                        CloseOpenProjectIfEmpty();
+                        Log.FunctionOutdent("MainWindow", "OnOpen", "No projects available");
+                        return;
+                    }
                     var ld = DManager.Layout.Descendents().OfType<LayoutDocument>().ToList();
                     foreach (var document in ld)
                     {
@@ -1889,6 +1989,14 @@ namespace OpenRPA
                 }
             }, null);
             Log.FunctionOutdent("MainWindow", "OnOpen");
+        }
+        internal void CloseOpenProjectIfEmpty()
+        {
+            if (RobotInstance.instance.Projects.Any()) return;
+            foreach (var document in DManager.Layout.Descendents().OfType<LayoutDocument>().ToList())
+            {
+                if (document.Content is Views.OpenProject) document.Close();
+            }
         }
         private void View_onSelectedItemChanged()
         {
@@ -2536,7 +2644,7 @@ namespace OpenRPA
             try
             {
                 if (!(SelectedContent is Views.OpenProject view)) return false;
-                var val = view.listWorkflows.SelectedValue;
+                var val = GetDeleteTarget(_item, view);
                 if (val == null) return false;
                 if (global.isConnected)
                 {
@@ -2564,6 +2672,14 @@ namespace OpenRPA
                 return false;
             }
         }
+        private static object GetDeleteTarget(object requestedItem, Views.OpenProject view)
+        {
+            if (requestedItem is Workflow || requestedItem is Detector || requestedItem is Project)
+            {
+                return requestedItem;
+            }
+            return view.listWorkflows.SelectedValue;
+        }
         private async void OnDelete(object _item)
         {
             Log.FunctionIndent("MainWindow", "OnDelete");
@@ -2574,7 +2690,7 @@ namespace OpenRPA
                     Log.FunctionOutdent("MainWindow", "OnDelete", "OpenProject not selected");
                     return;
                 }
-                var val = view.listWorkflows.SelectedValue;
+                var val = GetDeleteTarget(_item, view);
                 if (val is Workflow wf)
                 {
                     await wf.Delete();

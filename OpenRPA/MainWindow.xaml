@@ -143,6 +143,14 @@
                 xmlns:local="clr-namespace:OpenRPA"  Header="{x:Static or:strings.general}" x:Name="tabGeneral"
                
                 >
+                <RibbonTab.Resources>
+                    <Style TargetType="{x:Type RibbonButton}" BasedOn="{StaticResource {x:Type RibbonButton}}">
+                        <Setter Property="Margin" Value="1.4,0,1.4,2" />
+                    </Style>
+                    <Style TargetType="{x:Type RibbonMenuButton}" BasedOn="{StaticResource {x:Type RibbonMenuButton}}">
+                        <Setter Property="Margin" Value="1.4,0,1.4,2" />
+                    </Style>
+                </RibbonTab.Resources>
                 <!-- One large button per column (一行一个) -->
                 <RibbonGroup Header="{x:Static or:strings.files}" PreviewMouseWheel="SearchBox_PreviewMouseWheel">
                     <RibbonMenuButton x:Name="ButtonNew" Label="{x:Static or:strings.mainnew}"
@@ -218,27 +226,61 @@
                                   CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}" />
                     </StackPanel>
                 </RibbonGroup>
-                <!-- Search sits directly after 运行 -->
                 <RibbonGroup Header="{x:Static or:strings.ribbon_search}">
-                    <DockPanel Width="420" Height="52" Margin="2,0,4,0" VerticalAlignment="Center" LastChildFill="True">
-                        <!-- Status: larger dot + higher-contrast labels -->
-                        <Border DockPanel.Dock="Right"
-                                Background="{StaticResource PanelBrush}"
-                                BorderBrush="{StaticResource BorderBrushFlat}"
-                                BorderThickness="1"
-                                CornerRadius="4"
-                                Padding="10,6"
-                                Margin="10,0,0,0"
-                                VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center"
-                                         StrokeThickness="1.5">
+                    <Border Width="300" Height="40" Background="White"
+                            BorderBrush="{StaticResource AccentBrush}"
+                            BorderThickness="1.5"
+                            CornerRadius="5"
+                            Padding="8,4"
+                            VerticalAlignment="Center">
+                        <input:AutoCompleteBox Height="28"
+                                               HorizontalAlignment="Stretch"
+                                               VerticalAlignment="Center"
+                                               Padding="4,2"
+                                               FontSize="13"
+                                               Background="Transparent"
+                                               BorderThickness="0"
+                                               Foreground="{StaticResource PrimaryTextBrush}"
+                                               x:Name="SearchBox"
+                                               FilterMode="None"
+                                               IsTextCompletionEnabled="False"
+                                               Placeholder="{x:Static or:strings.ribbon_search}"
+                                               SelectionChanged="SearchBox_SelectionChanged"
+                                               Populating="SearchBox_Populating"
+                                               MinimumPopulateDelay="200"
+                                               ValueMemberPath="name"
+                                               PreviewLostKeyboardFocus="SearchBox_PreviewLostKeyboardFocus"
+                                               KeyUp="SearchBox_KeyUp"
+                                               PreviewMouseWheel="SearchBox_PreviewMouseWheel">
+                            <input:AutoCompleteBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="2,2">
+                                        <Image Width="16" Height="16" Source="{Binding ImageSource, Mode=OneWay}" />
+                                        <TextBlock Margin="6,0,0,0" Text="{Binding Text, Mode=OneWay}" VerticalAlignment="Center" />
+                                        <TextBlock FontWeight="SemiBold" Margin="6,0,0,0" Text="{Binding Header, Mode=OneWay}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </input:AutoCompleteBox.ItemTemplate>
+                        </input:AutoCompleteBox>
+                    </Border>
+                </RibbonGroup>
+                <RibbonGroup Header="&#x72B6;&#x6001;">
+                    <Border Width="240" Height="70"
+                            Background="{StaticResource PanelBrush}"
+                            BorderBrush="{StaticResource BorderBrushFlat}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="10,6"
+                            VerticalAlignment="Center">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Margin="0,0,8,0" VerticalAlignment="Center" StrokeThickness="1.5">
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
                                             <Setter Property="Fill" Value="{StaticResource DangerBrush}" />
                                             <Setter Property="Stroke" Value="{StaticResource DangerBrush}" />
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <DataTrigger Binding="{Binding IsServerConnected}" Value="True">
                                                     <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
                                                     <Setter Property="Stroke" Value="{StaticResource SuccessBrush}" />
                                                 </DataTrigger>
@@ -251,16 +293,15 @@
                                 <TextBlock Text="{Binding ElementName=lblVersion, Path=Text}" FontSize="12"
                                            Foreground="{StaticResource MutedForegroundBrush}" FontWeight="SemiBold"
                                            VerticalAlignment="Center" Margin="6,0,0,0" />
-                                <TextBlock Text="|" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="{StaticResource BorderStrongBrush}"
-                                           VerticalAlignment="Center" Margin="8,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="18,3,0,0">
                                 <TextBlock FontSize="12" FontWeight="Bold" VerticalAlignment="Center">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="离线" />
                                             <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <DataTrigger Binding="{Binding IsServerConnected}" Value="True">
                                                     <Setter Property="Text" Value="在线" />
                                                     <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
                                                 </DataTrigger>
@@ -272,47 +313,11 @@
                                            Foreground="{StaticResource SubtleForegroundBrush}"
                                            VerticalAlignment="Center" Margin="6,0,0,0" />
                             </StackPanel>
-                        </Border>
-
-                        <!-- Single search field border (no outer+inner double frame) -->
-                        <Border Background="White"
-                                BorderBrush="{StaticResource AccentBrush}"
-                                BorderThickness="1.5"
-                                CornerRadius="5"
-                                Padding="8,4"
-                                VerticalAlignment="Center">
-                            <input:AutoCompleteBox Height="28"
-                                                   MinWidth="140"
-                                                   HorizontalAlignment="Stretch"
-                                                   VerticalAlignment="Center"
-                                                   Padding="4,2"
-                                                   FontSize="13"
-                                                   Background="Transparent"
-                                                   BorderThickness="0"
-                                                   Foreground="{StaticResource PrimaryTextBrush}"
-                                                   x:Name="SearchBox"
-                                                   FilterMode="None"
-                                                   IsTextCompletionEnabled="False"
-                                                   Placeholder="{x:Static or:strings.ribbon_search}"
-                                                   SelectionChanged="SearchBox_SelectionChanged"
-                                                   Populating="SearchBox_Populating"
-                                                   MinimumPopulateDelay="200"
-                                                   ValueMemberPath="name"
-                                                   PreviewLostKeyboardFocus="SearchBox_PreviewLostKeyboardFocus"
-                                                   KeyUp="SearchBox_KeyUp"
-                                                   PreviewMouseWheel="SearchBox_PreviewMouseWheel">
-                                <input:AutoCompleteBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" Margin="2,2">
-                                            <Image Width="16" Height="16" Source="{Binding ImageSource, Mode=OneWay}" />
-                                            <TextBlock Margin="6,0,0,0" Text="{Binding Text, Mode=OneWay}" VerticalAlignment="Center" />
-                                            <TextBlock FontWeight="SemiBold" Margin="6,0,0,0" Text="{Binding Header, Mode=OneWay}" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </input:AutoCompleteBox.ItemTemplate>
-                            </input:AutoCompleteBox>
-                        </Border>
-                    </DockPanel>
+                            <TextBlock Text="{Binding LicenseExpiryStatus}" FontSize="10"
+                                       Foreground="{StaticResource SubtleForegroundBrush}"
+                                       TextTrimming="CharacterEllipsis" Margin="18,3,0,0" />
+                        </StackPanel>
+                    </Border>
                 </RibbonGroup>
                 <RibbonGroup Header="" Visibility="{Binding Path=Setting_ShowChildSessions, Converter={StaticResource BoolToVis}}"
                              HorizontalAlignment="Center">
@@ -435,6 +440,11 @@
                 </RibbonGroup>
             </RibbonTab>
             <RibbonTab Header="{x:Static or:strings.tools}">
+                <RibbonTab.Resources>
+                    <Style TargetType="{x:Type RibbonButton}" BasedOn="{StaticResource {x:Type RibbonButton}}">
+                        <Setter Property="Margin" Value="1.4,0,1.4,2" />
+                    </Style>
+                </RibbonTab.Resources>
                 <RibbonGroup Header="{x:Static or:strings.browseraddons}">
                     <RibbonButton Label="{x:Static or:strings.chrome}" LargeImageSource="/OpenRPA;component/Resources/Buttons/OpenChrome.png"
                                   Command="{Binding Data.OpenChromePageCommand, Source={StaticResource proxy}}" CommandParameter="{Binding}" />
@@ -616,6 +626,7 @@
                 <StatusBarItem x:Name="LabelStatusBar" Content="{x:Static or:strings.status_disconnected}" />
                 <StatusBarItem x:Name="LabelStatusBar2" Content="{Binding Path=wsstate}" />
                 <StatusBarItem x:Name="LabelStatusBar3" Content="{Binding Path=wsmsgqueue}" />
+                <StatusBarItem Content="{Binding LicenseStatus}" />
                 <StatusBarItem VerticalAlignment="Center" HorizontalContentAlignment="Center">
                     <ItemsControl x:Name="lvDataBinding">
                         <ItemsControl.ItemsPanel>

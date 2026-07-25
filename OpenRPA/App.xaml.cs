@@ -206,12 +206,10 @@ namespace OpenRPA
                 System.Threading.Thread.CurrentThread.Name = "UIThread";
                 if (!Config.local.isagent)
                 {
-                    StartupUri = new Uri("/OpenRPA;component/MainWindow.xaml", UriKind.Relative);
                     notifyIcon.Visible = false;
                 }
                 else
                 {
-                    StartupUri = new Uri("/OpenRPA;component/AgentWindow.xaml", UriKind.Relative);
                     notifyIcon.Visible = true;
                 }
                 if (Config.local.files_pending_deletion.Length > 0)
@@ -268,6 +266,12 @@ namespace OpenRPA
                 MessageBox.Show(ex.Message);
             }
 
+            if (!EnsureStartupAccess())
+            {
+                Shutdown();
+                return;
+            }
+
             await Task.Run(async () =>
             {
                 try
@@ -284,6 +288,21 @@ namespace OpenRPA
                     MessageBox.Show(ex.Message);
                 }
             });
+        }
+        private bool EnsureStartupAccess()
+        {
+            if (!string.IsNullOrWhiteSpace(Config.local.wsurl)) return true;
+            if (LicenseService.TryGetLicenseExpiry(out _)) return true;
+
+            var dialog = new Views.LicenseWindow(false)
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            dialog.ShowDialog();
+            if (LicenseService.TryGetLicenseExpiry(out _)) return true;
+
+            MessageBox.Show("The licence is invalid or missing. The application cannot start.", "Licence required", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
         private void App_Status(string message)
         {

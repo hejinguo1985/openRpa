@@ -389,6 +389,7 @@ namespace OpenRPA.Views
                 if (RobotInstance.instance.Window is AgentWindow) EditXAMLPanel.Visibility = Visibility.Hidden;
                 if (RobotInstance.instance.Window is AgentWindow) PackageManagerPanel.Visibility = Visibility.Hidden;
                 this.main = main;
+                RefreshLicenseAccess();
                 DataContext = this;
             }
             catch (Exception ex)
@@ -396,6 +397,21 @@ namespace OpenRPA.Views
                 Log.Error(ex.ToString());
             }
             Log.FunctionOutdent("OpenProject", "OpenProject");
+        }
+        internal void RefreshLicenseAccess()
+        {
+            GenerateLicenseButton.Visibility = main is MainWindow mainWindow && mainWindow.CanGenerateLicense
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+        private void GenerateLicenseButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new LicenseWindow(true)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            dialog.ShowDialog();
+            if (main is MainWindow mainWindow) mainWindow.RefreshLicenseStatus();
         }
         public static bool isFiltering = false;
         public static bool ReFilter = false;
@@ -651,6 +667,19 @@ namespace OpenRPA.Views
         private void listWorkflows_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             _startPoint = e.GetPosition(null);
+        }
+        private void listWorkflows_PreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            DependencyObject element = e.OriginalSource as DependencyObject;
+            while (element != null && !(element is TreeViewItem))
+            {
+                element = VisualTreeHelper.GetParent(element);
+            }
+            if (element is TreeViewItem item)
+            {
+                item.IsSelected = true;
+                item.Focus();
+            }
         }
         private void listWorkflows_PreviewMouseMove(object sender, MouseEventArgs e)
         {

@@ -20,9 +20,8 @@ namespace OpenRPA.Activities
         {
             InitializeComponent();
         }
-        protected override void OnModelItemChanged(Object newItem)
+        private void ActivityDesigner_Loaded(object sender, RoutedEventArgs e)
         {
-            base.OnModelItemChanged(newItem);
             GenericArgumentTypeUpdater.Attach(ModelItem);
         }
         private Type _listType;

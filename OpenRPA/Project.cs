@@ -484,6 +484,10 @@ namespace OpenRPA
                     try
                     {
                         RobotInstance.instance.Projects.Remove(this);
+                        if (RobotInstance.instance.Window is MainWindow main)
+                        {
+                            main.CloseOpenProjectIfEmpty();
+                        }
                     }
                     finally
                     {

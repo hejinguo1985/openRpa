@@ -1,4 +1,5 @@
 ﻿<sap:ActivityDesigner x:Class="OpenRPA.Activities.ForEachOfDesigner"
+    Loaded="ActivityDesigner_Loaded"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:sa="clr-namespace:System.Activities;assembly=System.Activities"

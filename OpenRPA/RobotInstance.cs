@@ -1077,6 +1077,10 @@ namespace OpenRPA
                             }
                         }
                         SetStatus("Creating main window");
+                        if (App.Current.MainWindow == null)
+                        {
+                            App.Current.MainWindow = isagent ? (Window)new AgentWindow() : new MainWindow();
+                        }
                         if(App.Current.MainWindow is MainWindow && isagent)
                         {
                             var oldwin = App.Current.MainWindow;
@@ -1138,7 +1142,7 @@ namespace OpenRPA
             try
             {
                 Connected?.Invoke();
-                ReconnectDelay = 5000;
+                ReconnectDelay = ReconnectInitialDelayMilliseconds;
             }
             catch (Exception ex)
             {
@@ -1480,7 +1484,10 @@ namespace OpenRPA
             }
             Log.FunctionOutdent("RobotInstance", "RobotInstance_WebSocketClient_OnOpen");
         }
-        int ReconnectDelay = 5000;
+        internal const int ReconnectInitialDelayMilliseconds = 5000;
+        internal const int ReconnectIncrementMilliseconds = 5000;
+        internal const int ReconnectMaximumDelayMilliseconds = 60000 * 2;
+        int ReconnectDelay = ReconnectInitialDelayMilliseconds;
         private async void WebSocketClient_OnClose(string reason)
         {
             try
@@ -1540,8 +1547,8 @@ namespace OpenRPA
                 if (global.webSocketClient != null && global.webSocketClient.State == System.Net.WebSockets.WebSocketState.Connecting) return;
                 if (global.webSocketClient != null && global.webSocketClient.State == System.Net.WebSockets.WebSocketState.Open) return;
                 await Task.Delay(ReconnectDelay);
-                ReconnectDelay += 5000;
-                if (ReconnectDelay > 60000 * 2) ReconnectDelay = 60000 * 2;
+                ReconnectDelay += ReconnectIncrementMilliseconds;
+                if (ReconnectDelay > ReconnectMaximumDelayMilliseconds) ReconnectDelay = ReconnectMaximumDelayMilliseconds;
                 connect_attempts++;
                 if (global.webSocketClient != null && global.webSocketClient.State == System.Net.WebSockets.WebSocketState.Connecting) return;
                 if (global.webSocketClient != null && global.webSocketClient.State == System.Net.WebSockets.WebSocketState.Open) return;
