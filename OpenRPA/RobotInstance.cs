@@ -30,6 +30,8 @@ namespace OpenRPA
         public event PropertyChangedEventHandler PropertyChanged;
         public void NotifyPropertyChanged(string propertyName)
         {
+            // Keep synchronous UI marshal (same as before): FilterText refresh and list bindings
+            // must not race with LoadServerData / collection updates.
             GenericTools.RunUI(() =>
             {
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));

@@ -167,51 +167,31 @@ namespace OpenRPA.Interfaces
                 return await action();
             }
         }
-        private static readonly object statelock = new object();
         public static void RunUI(Action action, int timeout_ms = 10000)
         {
-            if (System.Windows.Application.Current == null || System.Windows.Application.Current.Dispatcher.CheckAccess())
+            var app = System.Windows.Application.Current;
+            if (app == null || app.Dispatcher.CheckAccess())
             {
                 action();
-            } else
+                return;
+            }
+            try
             {
-                try
-                {
-                    if (System.Threading.Monitor.TryEnter(statelock, timeout_ms))
-                    {
-                        try
-                        {
-                            if (AutomationHelper.syncContext == null)
-                            {
-                                AutomationHelper.syncContext = System.Threading.SynchronizationContext.Current;
-                            }
-                            AutomationHelper.syncContext.Send(o =>
-                            {
-                                try
-                                {
-                                    action();
-                                }
-                                catch (Exception ex)
-                                {
-                                    Log.Error(ex.ToString());
-                                }
-                            }, null);
-
-                        }
-                        finally
-                        {
-                            System.Threading.Monitor.Exit(statelock);
-                        }
-                    }
-                    else { 
-                        // throw new LockNotReceivedException("Failed returning list of workflow instances"); 
-                        Log.Error("Failed getting exclusive UIThread lock");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex.ToString());
-                }
+                // Avoid a global exclusive lock: Dispatcher already serializes UI work.
+                // Timed Invoke keeps the previous "don't hang forever" behavior.
+                app.Dispatcher.Invoke(
+                    action,
+                    System.Windows.Threading.DispatcherPriority.Normal,
+                    System.Threading.CancellationToken.None,
+                    TimeSpan.FromMilliseconds(Math.Max(1, timeout_ms)));
+            }
+            catch (TimeoutException)
+            {
+                Log.Error("Failed getting exclusive UIThread lock");
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex.ToString());
             }
         }
         private delegate void SafeCallDelegate();

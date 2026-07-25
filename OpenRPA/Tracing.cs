@@ -37,14 +37,27 @@ namespace OpenRPA.Interfaces
     //}
     public class LoggerEntry
     {
+        private static readonly Lazy<Tuple<string, string>> HostInfo = new Lazy<Tuple<string, string>>(() =>
+        {
+            var host = Environment.MachineName.ToLowerInvariant();
+            try
+            {
+                return Tuple.Create(host, System.Net.Dns.GetHostEntry(Environment.MachineName).HostName.ToLowerInvariant());
+            }
+            catch
+            {
+                return Tuple.Create(host, host);
+            }
+        });
+
         public LoggerEntry(string message)
         {
             this.message = message;
             this.project = null;
             this.workflow = null;
             ofid = Config.local.openflow_uniqueid;
-            host = Environment.MachineName.ToLower();
-            fqdn = System.Net.Dns.GetHostEntry(Environment.MachineName).HostName.ToLower();
+            host = HostInfo.Value.Item1;
+            fqdn = HostInfo.Value.Item2;
         }
         public LoggerEntry(string message, IProject project, IWorkflow workflow)
         {
@@ -54,8 +67,8 @@ namespace OpenRPA.Interfaces
             this.workflow = null;
             if (workflow != null) this.workflow = workflow.name;
             ofid = Config.local.openflow_uniqueid;
-            host = Environment.MachineName.ToLower();
-            fqdn = System.Net.Dns.GetHostEntry(Environment.MachineName).HostName.ToLower();
+            host = HostInfo.Value.Item1;
+            fqdn = HostInfo.Value.Item2;
         }
         public string message { get; set; }
         public string project{ get; set; }
@@ -86,27 +99,22 @@ namespace OpenRPA.Interfaces
     {
         // private int maxLines = 20;
         private string _TraceMessages = "";
+        private string _OutputMessages = "";
+        private int _uiNotifyScheduled;
+        private bool _traceDirty;
+        private bool _outputDirty;
         public string TraceMessages
         {
             get
             {
-                string result = string.Empty;
-                result = _TraceMessages;
-                var lines = result.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
-                int count = lines.Count();
-                if (count > Config.local.max_trace_lines)
-                {
-                    var list = lines.ToList();
-                    list.RemoveRange((Config.local.max_trace_lines - 10), (count - Config.local.max_trace_lines) + 10);
-                    _TraceMessages = string.Join(Environment.NewLine, list);
-                }
                 return _TraceMessages;
             }
             set
             {
                 _TraceMessages = value;
-                OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("Trace"));
-                OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("TraceMessages"));
+                TrimTraceMessages();
+                _traceDirty = true;
+                ScheduleUiNotify();
             }
         }
         public override void TraceEvent(TraceEventCache eventCache, string source, TraceEventType eventType, int id)
@@ -122,27 +130,18 @@ namespace OpenRPA.Interfaces
             base.TraceEvent(eventCache, source, eventType, id, message);
         }
         public IWorkflowInstance workflowInstance { get; set; }
-        private string _OutputMessages = "";
         public string OutputMessages
         {
             get
             {
-                string result = "";
-                result = _OutputMessages;
-                var lines = result.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
-                int count = lines.Count();
-                if (count > Config.local.max_output_lines)
-                {
-                    var list = lines.ToList();
-                    list.RemoveRange((Config.local.max_output_lines - 10), (count - Config.local.max_output_lines) + 10);
-                    _OutputMessages = string.Join(Environment.NewLine, list);
-                }
                 return _OutputMessages;
             }
             set
             {
                 _OutputMessages = value;
-                OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("OutputMessages"));
+                TrimOutputMessages();
+                _outputDirty = true;
+                ScheduleUiNotify();
             }
         }
         public override void Write(object o)
@@ -291,12 +290,14 @@ namespace OpenRPA.Interfaces
                 if (category == "Output")
                 {
                     _OutputMessages = _OutputMessages.Insert(0, string.Format(@"[{0:HH\:mm\:ss\.fff}][{1}] {2}" + Environment.NewLine, dt, category, message));
-                    OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("OutputMessages"));
+                    TrimOutputMessages();
+                    _outputDirty = true;
                 }
                 if (category == "Output" && !Config.local.log_output) return;
                 _TraceMessages = _TraceMessages.Insert(0, string.Format(@"[{0:HH\:mm\:ss\.fff}][{1}] {2}" + Environment.NewLine, dt, category, message));
-                OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("Trace"));
-                OnPropertyChanged(new System.ComponentModel.PropertyChangedEventArgs("TraceMessages"));
+                TrimTraceMessages();
+                _traceDirty = true;
+                ScheduleUiNotify();
             }
             catch (Exception)
             {
@@ -304,12 +305,81 @@ namespace OpenRPA.Interfaces
         }
         public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
         public DateTime lastEvent = DateTime.Now;
+        private void TrimTraceMessages()
+        {
+            var max = Config.local.max_trace_lines;
+            if (max <= 0) return;
+            var lines = _TraceMessages.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
+            int count = lines.Length;
+            if (count <= max) return;
+            var list = lines.ToList();
+            list.RemoveRange(max - 10, (count - max) + 10);
+            _TraceMessages = string.Join(Environment.NewLine, list);
+        }
+        private void TrimOutputMessages()
+        {
+            var max = Config.local.max_output_lines;
+            if (max <= 0) return;
+            var lines = _OutputMessages.Split(new[] { Environment.NewLine }, StringSplitOptions.None);
+            int count = lines.Length;
+            if (count <= max) return;
+            var list = lines.ToList();
+            list.RemoveRange(max - 10, (count - max) + 10);
+            _OutputMessages = string.Join(Environment.NewLine, list);
+        }
+        private void ScheduleUiNotify()
+        {
+            if (Interlocked.CompareExchange(ref _uiNotifyScheduled, 1, 0) != 0) return;
+            Task.Delay(150).ContinueWith(_ =>
+            {
+                try
+                {
+                    var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                    if (dispatcher == null || dispatcher.HasShutdownStarted)
+                    {
+                        FlushPropertyChangedOnCaller();
+                        return;
+                    }
+                    dispatcher.BeginInvoke(new Action(FlushPropertyChangedOnCaller), System.Windows.Threading.DispatcherPriority.Background);
+                }
+                catch
+                {
+                    Interlocked.Exchange(ref _uiNotifyScheduled, 0);
+                }
+            });
+        }
+        private void FlushPropertyChangedOnCaller()
+        {
+            try
+            {
+                var raiseTrace = _traceDirty;
+                var raiseOutput = _outputDirty;
+                _traceDirty = false;
+                _outputDirty = false;
+                Interlocked.Exchange(ref _uiNotifyScheduled, 0);
+                if (raiseTrace)
+                {
+                    PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs("Trace"));
+                    PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs("TraceMessages"));
+                }
+                if (raiseOutput)
+                {
+                    PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs("OutputMessages"));
+                }
+                // Another write may have arrived while we were raising; schedule again if needed.
+                if (_traceDirty || _outputDirty) ScheduleUiNotify();
+            }
+            catch
+            {
+                Interlocked.Exchange(ref _uiNotifyScheduled, 0);
+            }
+        }
         protected virtual void OnPropertyChanged(System.ComponentModel.PropertyChangedEventArgs e)
         {
-            if (PropertyChanged != null)
-            {
-                Task.Run(() => { PropertyChanged?.Invoke(this, e); });
-            }
+            if (e == null) return;
+            if (e.PropertyName == "OutputMessages") _outputDirty = true;
+            else _traceDirty = true;
+            ScheduleUiNotify();
         }
         public IFormatProvider formatProvider { get; set; }
     }

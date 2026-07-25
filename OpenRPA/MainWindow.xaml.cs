@@ -40,7 +40,8 @@ namespace OpenRPA
         System.Timers.Timer statetimer = null;
         public MainWindow()
         {
-            statetimer = new System.Timers.Timer(200);
+            // Status refresh: 1s is enough for connection/licence labels and avoids fighting the designer.
+            statetimer = new System.Timers.Timer(1000);
             statetimer.Elapsed += Statetimer_Elapsed;
             statetimer.Start();
 
@@ -75,16 +76,73 @@ namespace OpenRPA
             Log.FunctionOutdent("MainWindow", "MainWindow");
             instance = this;
         }
+        private string _lastWsState;
+        private string _lastWsMsgQueue;
+        private bool? _lastIsConnected;
+        private bool? _lastIsServerConnected;
+        private string _lastConnectionStatusText;
+        private string _lastLicenseStatus;
+        private string _lastLicenseExpiryStatus;
+        private bool? _lastCanGenerateLicense;
+        private int _statusRefreshQueued;
         private void Statetimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
         {
-            NotifyPropertyChanged("wsstate");
-            NotifyPropertyChanged("wsmsgqueue");
-            NotifyPropertyChanged("IsConnected");
-            NotifyPropertyChanged("IsServerConnected");
-            NotifyPropertyChanged("ConnectionStatusText");
-            NotifyPropertyChanged("LicenseStatus");
-            NotifyPropertyChanged("LicenseExpiryStatus");
-            NotifyPropertyChanged("CanGenerateLicense");
+            // Snapshot on timer thread; only marshal to UI when something actually changed.
+            var nextWsState = wsstate;
+            var nextWsMsgQueue = wsmsgqueue;
+            var nextIsConnected = IsConnected;
+            var nextIsServerConnected = IsServerConnected;
+            var nextConnectionStatusText = ConnectionStatusText;
+            var nextLicenseStatus = LicenseStatus;
+            var nextLicenseExpiryStatus = LicenseExpiryStatus;
+            var nextCanGenerateLicense = CanGenerateLicense;
+
+            if (nextWsState == _lastWsState
+                && nextWsMsgQueue == _lastWsMsgQueue
+                && nextIsConnected == _lastIsConnected
+                && nextIsServerConnected == _lastIsServerConnected
+                && nextConnectionStatusText == _lastConnectionStatusText
+                && nextLicenseStatus == _lastLicenseStatus
+                && nextLicenseExpiryStatus == _lastLicenseExpiryStatus
+                && nextCanGenerateLicense == _lastCanGenerateLicense)
+            {
+                return;
+            }
+
+            _lastWsState = nextWsState;
+            _lastWsMsgQueue = nextWsMsgQueue;
+            _lastIsConnected = nextIsConnected;
+            _lastIsServerConnected = nextIsServerConnected;
+            _lastConnectionStatusText = nextConnectionStatusText;
+            _lastLicenseStatus = nextLicenseStatus;
+            _lastLicenseExpiryStatus = nextLicenseExpiryStatus;
+            _lastCanGenerateLicense = nextCanGenerateLicense;
+
+            if (System.Threading.Interlocked.CompareExchange(ref _statusRefreshQueued, 1, 0) != 0) return;
+            var dispatcher = Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted)
+            {
+                System.Threading.Interlocked.Exchange(ref _statusRefreshQueued, 0);
+                return;
+            }
+            dispatcher.BeginInvoke(new Action(() =>
+            {
+                try
+                {
+                    NotifyPropertyChanged("wsstate");
+                    NotifyPropertyChanged("wsmsgqueue");
+                    NotifyPropertyChanged("IsConnected");
+                    NotifyPropertyChanged("IsServerConnected");
+                    NotifyPropertyChanged("ConnectionStatusText");
+                    NotifyPropertyChanged("LicenseStatus");
+                    NotifyPropertyChanged("LicenseExpiryStatus");
+                    NotifyPropertyChanged("CanGenerateLicense");
+                }
+                finally
+                {
+                    System.Threading.Interlocked.Exchange(ref _statusRefreshQueued, 0);
+                }
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
         public bool IsOnScreen(System.Drawing.Point pos)
         {
